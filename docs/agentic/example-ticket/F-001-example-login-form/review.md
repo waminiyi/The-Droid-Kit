@@ -1,21 +1,23 @@
-# F-001 — Review : Email login form
+---
+verdict: approve
+---
+# F-001 — Review: Email login form
 
-- Périmètre : sous-tâches F-001.1 et F-001.2
-- Verdict : APPROVE
+Scope: sub-tasks F-001.1 and F-001.2
 
 ## Findings
-| # | Sévérité | Fichier:ligne | Constat | Règle (C-n / FR / DS) | Correction proposée |
+| # | Severity | File:line | Finding | Rule (C-n / FR / DS) | Proposed fix |
 |---|---|---|---|---|---|
-| 1 | MINOR | `ui/LoginScreen.kt:2` | le champ e-mail n'a pas de libellé accessible pour TalkBack | NFR-001 | renseigner le libellé du champ (voir `ds_component DsTextField`) |
+| 1 | MINOR | `ui/LoginScreen.kt:2` | the email field has no accessible label for TalkBack | NFR-001 | set the field label (see `ds_component DsTextField`) |
 
-Sévérités : BLOCKER (bug, régression, faille, violation constitution) · MAJOR (exigence non couverte, test manquant) · MINOR (lisibilité, nommage).
+Severities: BLOCKER (bug, regression, vulnerability, constitution violation) · MAJOR (requirement not covered, missing test) · MINOR (readability, naming).
 
-## Couverture des exigences
-| Exigence | Implémentée | Testée |
+## Requirements coverage
+| Requirement | Implemented | Tested |
 |---|---|---|
-| FR-001 | oui | `LoginValidatorTest` |
-| FR-002 | oui | `LoginViewModelTest` |
-| FR-003 | oui | `LoginViewModelTest` |
+| FR-001 | yes | `LoginValidatorTest` |
+| FR-002 | yes | `LoginViewModelTest` |
+| FR-003 | yes | `LoginViewModelTest` |
 
 ## Harness
-`./ag check verify` : PASS
+`./ag check verify`: PASS

@@ -15,5 +15,5 @@ Write the specification for: $ARGUMENTS
    - list every UI state (loading, empty, error, content…);
    - no technical choices (classes, libraries, modules): those belong to the plan;
    - mark each unknown `[NEEDS CLARIFICATION] <question>` instead of guessing (max 5, the ones that change scope or UX most).
-4. ≤ 2 pages, French.
+4. ≤ 2 pages.
 5. Reply with: ticket id, number of FR/NFR/AC, open questions, next step (`/sdd-clarify <ID>` or `/sdd-plan <ID>`).

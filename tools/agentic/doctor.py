@@ -74,9 +74,17 @@ def check_hooks() -> tuple[str, str]:
 
 
 def check_generated() -> tuple[str, str]:
-    missing = [p for p in (".mcp.json", ".claude/commands") if not (ROOT / p).exists()]
-    return (OK, "slash commands and MCP config generated") if not missing else (
-        WARN, f"{', '.join(missing)} missing: run ./ag init claude (or your tool: cursor, copilot, gemini)")
+    import init_tools
+    tools = init_tools.detect_tools()
+    if not tools and (ROOT / ".mcp.json").exists():
+        tools = ["claude"]
+    if not tools:
+        return WARN, "no agent tool configured: run ./ag init <claude|cursor|copilot|gemini>"
+    problems = init_tools.drift(tools)
+    if problems:
+        return WARN, f"{problems[0]} (+{len(problems) - 1} more): run ./ag init {' '.join(tools)}" if len(problems) > 1 else \
+            f"{problems[0]}: run ./ag init {' '.join(tools)}"
+    return OK, f"commands and MCP config up to date for {', '.join(tools)}"
 
 
 def check_catalog() -> tuple[str, str]:
@@ -95,7 +103,7 @@ def check_codegraph() -> tuple[str, str]:
         return OK, "CodeGraph index present"
     if shutil.which("codegraph"):
         return WARN, "CodeGraph installed but not indexed: codegraph init -i"
-    return WARN, "CodeGraph not installed: agents fall back to grep and file reads (more tokens). See docs/agentic"
+    return WARN, "CodeGraph not installed: agents fall back to ./ag find and rg (works, but more tokens). See docs/agentic"
 
 
 def check_remote() -> tuple[str, str]:
@@ -138,8 +146,22 @@ def check_codeowners() -> tuple[str, str]:
         WARN, ".github/CODEOWNERS has no active rule: an agent can rewrite the guard and merge it. Fill in an owner")
 
 
+def check_budget() -> tuple[str, str]:
+    import budget
+    measured, rules = budget.measure(), budget.limits()
+    total = sum(f["tokens"] for f in measured["always_on"].values())
+    found = budget.problems(measured, rules)
+    return (OK, f"always-on context ~{total} tokens (budget {rules['always_on_tokens']})") if not found else (WARN, found[0])
+
+
+def check_docs() -> tuple[str, str]:
+    import doccheck
+    found = doccheck.run()
+    return (OK, "docs agree with the tooling") if not found else (WARN, f"{found[0]} (+{len(found) - 1} more): ./ag docs --check")
+
+
 CHECKS = [check_python, check_uv, check_java, check_gradle_wrapper, check_hooks, check_generated, check_catalog,
-          check_tickets, check_project_memory, check_baselines, check_codegraph, check_remote, check_ci, check_codeowners]
+          check_tickets, check_budget, check_docs, check_project_memory, check_baselines, check_codegraph, check_remote, check_ci, check_codeowners]
 
 
 def doctor(as_json: bool) -> int:

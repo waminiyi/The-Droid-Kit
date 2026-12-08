@@ -66,7 +66,7 @@ class KitRepoTest(TempDirTest):
             source = REPO / name
             target = self.root / name
             if source.is_dir():
-                shutil.copytree(source, target, ignore=shutil.ignore_patterns("__pycache__", "tests", "commands"))
+                shutil.copytree(source, target, ignore=shutil.ignore_patterns("__pycache__", "tests"))
             else:
                 shutil.copy2(source, target)
         (self.root / "tools" / "tests").mkdir(exist_ok=True)
@@ -85,6 +85,21 @@ class KitRepoTest(TempDirTest):
         if check and result.returncode != 0:
             raise AssertionError(f"tickets {' '.join(args)} failed:\n{result.stdout}{result.stderr}")
         return result
+
+    def set_tickets_config(self, **values) -> None:
+        """Override keys of `tickets:` in the scratch repo's .agents/config.yml (e.g. claim_remote="off")."""
+        import yaml
+        path = self.root / ".agents" / "config.yml"
+        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+        data.setdefault("tickets", {}).update(values)
+        path.write_text(yaml.safe_dump(data, sort_keys=False), encoding="utf-8")
+        commit_all(self.root, "test config")
+
+    def python(self, code: str, cwd: Path | None = None) -> subprocess.CompletedProcess:
+        """Run a snippet with the scratch repo's tickets modules importable (ROOT = that repo)."""
+        prelude = "import sys; sys.path[:0] = ['tools/tickets', 'tools/agentic']\n"
+        return subprocess.run([sys.executable, "-c", prelude + code], cwd=cwd or self.root, capture_output=True,
+                              text=True, env=clean_env())
 
     def guard(self, *args: str, base: str | None = None) -> subprocess.CompletedProcess:
         env = clean_env(AG_BASE=base) if base else clean_env()

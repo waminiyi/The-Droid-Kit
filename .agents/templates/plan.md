@@ -1,42 +1,43 @@
-# <ID> — Plan : <titre>
+---
+status: draft   # draft | approved  (a human sets approved when tickets.require_plan_approval is on)
+---
+# <ID> — Plan: <title>
 
-- Statut : draft | approved
+## Approach
+<5–10 lines: how the spec is met, keeping it simple>
 
-## Approche
-<5–10 lignes : comment on répond à la spec, en restant simple>
-
-## Conformité constitution
-| Article | OK / écart | Note |
+## Constitution compliance
+| Article | OK / deviation | Note |
 |---|---|---|
 | C-1 Architecture | | |
 | C-2 UI & DS | | |
-| C-3 Clarté | | |
+| C-3 Clarity | | |
 | C-4 Tests | | |
-| C-5 Dépendances | | ADR requis ? |
+| C-5 Dependencies | | ADR required? |
 
-## Impact modules & fichiers
-| Module | Fichier (nouveau/modifié) | Rôle |
+## Module impact & files
+| Module | File (new/modified) | Role |
 |---|---|---|
 
-## Modèle & contrats
-<data classes, interfaces repository, UiState/Event — signatures seulement>
+## Models & contracts
+<data classes, repository interfaces, UiState/Event — signatures only>
 
 ## Design system
-- Composants utilisés (vérifiés via `ds_search` / `ds_component`) :
-- Composants manquants à créer dans `:design-system` :
+- Components used (checked via `ds_search` / `ds_component`):
+- Missing components to create in `:design-system`:
 
-## Stratégie de test
-- Unitaires : <use cases, ViewModel : cas nominaux + erreurs>
-- UI / screenshot : <si pertinent>
+## Test strategy
+- Unit: <use cases, ViewModel: nominal cases + errors>
+- UI / screenshot: <if relevant>
 
-## Décisions
-<choix propres à ce ticket : option retenue, alternatives écartées, raison. Une décision qui engage tout le projet (nouvelle lib, nouveau module, nouveau pattern) → `./ag adr new "titre"`>
+## Decisions
+<choices local to this ticket: option kept, alternatives rejected, reason. A decision that binds the whole project (new library, module or pattern) → `./ag adr new "title"`>
 - 
 
-## Risques
+## Risks
 - 
 
-## Traçabilité
-| Exigence | Couverte par |
+## Traceability
+| Requirement | Covered by |
 |---|---|
-| FR-001 | <composant / sous-tâche> |
+| FR-001 | <component / sub-task> |

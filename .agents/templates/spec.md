@@ -1,31 +1,32 @@
-# <ID> — Spec : <titre>
+---
+status: draft   # draft | clarified
+---
+# <ID> — Spec: <title>
 
-- Statut : draft | clarified
+> WHAT and WHY, never HOW. No class, library or module names here.
+> Every requirement has a stable identifier: sub-tasks reference it (`--spec FR-002`).
 
-> QUOI et POURQUOI, jamais COMMENT. Aucun nom de classe, lib ou module ici.
-> Chaque exigence a un identifiant stable : les sous-tâches y font référence (`--spec FR-002`).
-
-## Contexte
-<2–4 lignes>
+## Context
+<2–4 lines>
 
 ## User stories
-### US1 — <titre> (P1)
-En tant que <rôle>, je veux <action> afin de <bénéfice>.
-- AC-1.1 : Étant donné <…>, quand <…>, alors <…>
-- AC-1.2 :
+### US1 — <title> (P1)
+As a <role>, I want <action> so that <benefit>.
+- AC-1.1: Given <…>, when <…>, then <…>
+- AC-1.2:
 
-## Exigences fonctionnelles
-- FR-001 : Le système doit <…>
-- FR-002 :
+## Functional requirements
+- FR-001: The system must <…>
+- FR-002:
 
-## Exigences non fonctionnelles
-- NFR-001 : <perf, accessibilité, offline, sécurité…> mesurable
+## Non-functional requirements
+- NFR-001: <performance, accessibility, offline, security…> measurable
 
-## États UI attendus
-- Chargement · Vide · Erreur (réseau / serveur) · Contenu · <autres>
+## Expected UI states
+- Loading · Empty · Error (network / server) · Content · <others>
 
-## Hors périmètre
+## Out of scope
 - 
 
-## Questions ouvertes
+## Open questions
 - [NEEDS CLARIFICATION] <question>

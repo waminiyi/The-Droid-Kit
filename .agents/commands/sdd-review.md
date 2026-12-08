@@ -17,4 +17,4 @@ Review: $ARGUMENTS (default: working tree vs main).
    - readability: naming, duplication, dead code.
 5. Don't report what detekt/lint already report. Don't praise.
 6. Write `review.md` in the ticket folder from `.agents/templates/review.md` (inline reply for a single sub-task). Each finding: file:line, rule, concrete fix.
-7. APPROVE only with zero BLOCKER/MAJOR, then the human closes with `./ag ticket done <ID>`. CHANGES REQUESTED: one sub-task per BLOCKER/MAJOR: `./ag task add <ID> "Fix: …" --files … --accept …`.
+7. Set `verdict` in the review front matter: `approve` only with zero BLOCKER/MAJOR (then the human closes with `./ag ticket done <ID>`), else `changes-requested`: one sub-task per BLOCKER/MAJOR: `./ag task add <ID> "Fix: …" --files … --accept …`.

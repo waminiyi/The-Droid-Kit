@@ -10,7 +10,26 @@ mcp_servers:
   #   npm i -g @colbymchenry/codegraph && codegraph install && codegraph init -i
 tickets:
   dir: tickets
-  require_plan_approval: false   # true: /sdd-tasks needs `- Statut : approved` in plan.md (human gate)
+  # Id allocation (tools/tickets/ids.py): scan worktrees + branches, then claim refs/ag/ids/<ID> on the remote.
+  # off | best-effort (warn and continue locally if the remote is unreachable) | required (never create without a claim)
+  claim_remote: best-effort
+  remote: origin
+  scan_refs_max: 200
+  lock_timeout: 20   # seconds to wait for the lock shared by all worktrees
+  require_plan_approval: false   # true: /sdd-tasks needs `status: approved` in the plan front matter (human gate)
+# What the gates read (tools/tickets/gates.py). They read YAML front matter keys, never headings or prose, so you may
+# rename or delete any section of a template and write the body in any language. Change a value below if your team
+# writes the keys in another language (e.g. `verdict: approuve`). Shown here with their defaults.
+gates:
+  values:
+    approved: approved       # spec/plan `status`, once a human accepted the plan
+    confirmed: confirmed     # bug `verdict` (assessment confirms the bug)
+    resolved: resolved       # bug `resolution` (the fix was verified)
+    approve: approve         # review `verdict`
+    go: go                   # idea `verdict` (go and go-with-conditions both pass)
+  needs_clarification: "[NEEDS CLARIFICATION]"   # marker left in a spec while a question is open
+  requirement_prefix: FR     # requirement lines start with this (FR-001 ...)
+  max_unfilled: 0.5          # a plan that still has more than this share of its template placeholders counts as untouched
 design_system:
   # Kotlin sources scanned by ./ag ds
   sources: [design-system/src/main/kotlin]
@@ -21,6 +40,11 @@ design_system:
   enforce_trace: true
   ui_files: ['**/ui/**/*.kt', '**/*Screen.kt']
   ui_exclude: ['design-system/**', '**/test/**', '**/androidTest/**', '**/*ViewModel.kt', '**/*UiState.kt']
+# Tokens an agent pays before any work (./ag budget, checked by `verify`/`full`). ~tokens = chars / 4.
+context_budget:
+  always_on_tokens: 4000      # AGENTS.md + CLAUDE.md + constitution + project.md
+  command_tokens: 700         # any single /sdd-* command
+  max_lines: {AGENTS.md: 80, .agents/memory/project.md: 150, .agents/memory/constitution.md: 60}
 harness:
   gradle: ./gradlew
   gradle_args: [--console=plain, --continue, --build-cache, --configuration-cache, -q]
@@ -38,9 +62,9 @@ harness:
       description: fast + unit tests on changed modules (gate before a sub-task is done)
       tasks: [detekt, lintDebug, testDebugUnitTest]
       scope: changed
-      pre: [ds-check, ds-trace]
+      pre: [ds-check, ds-trace, docs-check, budget]
     full:
       description: CI parity on all modules
       tasks: [detekt, lintDebug, testDebugUnitTest, assembleDebug]
       scope: all
-      pre: [ds-check, tickets-validate, ds-trace]
+      pre: [ds-check, tickets-validate, ds-trace, docs-check, budget]

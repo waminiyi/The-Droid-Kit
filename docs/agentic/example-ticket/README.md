@@ -22,8 +22,8 @@ cp -R docs/agentic/example-ticket/F-001-example-login-form tickets/   # your own
 (/sdd-plan)     plan.md: approach, impacted modules
 (/sdd-tasks)    ./ag task add F-001 "…" --files … --spec FR-001 [--ds DsButton] [--deps 1] --accept "…"
 (/sdd-implement) ./ag task start F-001.1 … ./ag check verify … ./ag task done F-001.1
-(/sdd-review)   review.md with `- Verdict : APPROVE`
+(/sdd-review)   review.md with `verdict: approve` (front matter)
 ./ag ticket done F-001
 ```
 
-Specs, plans and reviews are written in French by convention (see `AGENTS.md`); code and commit messages in English.
+Everything is written in English (see `AGENTS.md`).

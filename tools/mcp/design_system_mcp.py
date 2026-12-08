@@ -133,7 +133,33 @@ def handle(message: dict) -> dict | None:
     return {"jsonrpc": "2.0", "id": msg_id, "result": result}
 
 
+def cli(argv: list[str]) -> int:
+    """Same three tools from the terminal, for sessions where the MCP server is not loaded:
+    `./ag ds search "email input"` · `./ag ds component DsTextField` · `./ag ds tokens [category]`."""
+    usage = "usage: ./ag ds search <need> | component <Name> | tokens [category]"
+    if not argv:
+        print(usage)
+        return 2
+    command, rest = argv[0], argv[1:]
+    try:
+        if command == "search" and rest:
+            print(ds_search(" ".join(rest)))
+        elif command == "component" and len(rest) == 1:
+            print(ds_component(rest[0]))
+        elif command == "tokens" and len(rest) <= 1:
+            print(ds_tokens(rest[0] if rest else None))
+        else:
+            print(usage)
+            return 2
+    except ValueError as error:
+        print(f"error: {error}")
+        return 1
+    return 0
+
+
 def main() -> None:
+    if len(sys.argv) > 1 and sys.argv[1] == "--cli":
+        raise SystemExit(cli(sys.argv[2:]))
     for line in sys.stdin:
         if not line.strip():
             continue

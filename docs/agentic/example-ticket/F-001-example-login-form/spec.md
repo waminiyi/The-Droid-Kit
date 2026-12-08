@@ -1,32 +1,33 @@
-# F-001 — Spec : Email login form
-
-- Statut : clarified
+---
+status: clarified
+---
+# F-001 — Spec: Email login form
 
 > Worked example shipped with the kit (docs/agentic/example-ticket). Copy it to `tickets/` to try the gates, never edit it in place.
 
-## Contexte
+## Context
 Users must sign in with an email and a password. The form is the first screen of the app, so it has to validate input before
 calling the server and explain every failure in plain language.
 
 ## User stories
 ### US1 — Sign in with email (P1)
-En tant qu'utilisateur, je veux me connecter avec mon e-mail et mon mot de passe afin d'accéder à mes données.
-- AC-1.1 : Étant donné un e-mail et un mot de passe valides, quand j'appuie sur « Se connecter », alors je suis redirigé vers l'accueil.
-- AC-1.2 : Étant donné un e-mail mal formé, quand j'appuie sur « Se connecter », alors un message d'erreur s'affiche sous le champ et aucun appel réseau n'est fait.
+As a user, I want to sign in with my email and password so that I can access my data.
+- AC-1.1: Given a valid email and password, when I tap "Sign in", then I am taken to the home screen.
+- AC-1.2: Given a malformed email, when I tap "Sign in", then an error message appears under the field and no network call is made.
 
-## Exigences fonctionnelles
-- FR-001 : Le système doit valider le format de l'e-mail et la présence du mot de passe avant tout appel réseau.
-- FR-002 : Le système doit afficher l'état de chargement pendant l'authentification et désactiver le bouton.
-- FR-003 : Le système doit afficher une erreur distincte pour des identifiants refusés et pour une panne réseau.
+## Functional requirements
+- FR-001: The system must validate the email format and the presence of the password before any network call.
+- FR-002: The system must show a loading state during authentication and disable the button.
+- FR-003: The system must show a distinct error for refused credentials and for a network failure.
 
-## Exigences non fonctionnelles
-- NFR-001 : Le formulaire est utilisable avec TalkBack (labels et erreurs annoncés).
+## Non-functional requirements
+- NFR-001: The form is usable with TalkBack (labels and errors are announced).
 
-## États UI attendus
-- Chargement · Erreur de saisie · Erreur réseau · Identifiants refusés · Succès (navigation)
+## Expected UI states
+- Loading · Input error · Network error · Credentials refused · Success (navigation)
 
-## Hors périmètre
-- Mot de passe oublié, connexion sociale, création de compte.
+## Out of scope
+- Forgotten password, social sign-in, account creation.
 
-## Questions ouvertes
-- Aucune.
+## Open questions
+- None.

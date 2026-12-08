@@ -155,7 +155,10 @@ def check_tickets(root: Path, base: str, new_ref: str | None) -> list[str]:
                 problems.append(f"[forced] {owner}: a gate was bypassed with --force ({line[:110]}) — needs a human approval"
                                 f" in {APPROVALS} (forced: [{{id: {owner}, reason: ...}}])")
 
-        if (old or {}).get("status") != new.get("status") and new.get("status") != "idea":
+        if old is None:
+            if not any("created" in str(line) for line in new.get("log", []) or []):
+                problems.append(f"[tickets] {tid}: new ticket without a `created` log entry (ticket.yml hand-written? use ./ag ticket new)")
+        elif old.get("status") != new.get("status"):
             problems += _unlogged_status(tid, new, old)
 
         old_tasks = {t.get("id"): t for t in (old or {}).get("subtasks", []) or []}

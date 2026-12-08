@@ -30,7 +30,7 @@ Every plan and review must check compliance article by article (cite as `C-<n>`)
 - Tests are named `given_when_then` or backtick sentences; one behavior per test.
 
 ## C-5 Dependencies & scope
-- No new library, module, or pattern without an ADR (`./ag adr new "title"`). Ticket-local choices go in the "Décisions" section of its `plan.md`.
+- No new library, module, or pattern without an ADR (`./ag adr new "title"`). Ticket-local choices go in the "Decisions" section of its `plan.md`.
 - Implement only what the spec asks. No speculative abstractions ("we might need").
 - Public API changes must be listed in the plan.
 

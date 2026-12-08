@@ -1,27 +1,30 @@
-# <ID> — Idée : <titre>
+---
+verdict: pending   # pending | go | go-with-conditions | no-go  (read by ./ag gate specify)
+---
+# <ID> — Idea: <title>
 
-> Évaluation rapide avant d'investir dans une spec. ≤ 1 page.
+> Quick assessment before investing in a spec. ≤ 1 page.
 
-## Problème
-<qui souffre de quoi, aujourd'hui, preuve/indice>
+## Problem
+<who suffers from what, today; evidence or hint>
 
-## Proposition
-<la solution en 2–3 phrases>
+## Proposal
+<the solution in 2–3 sentences>
 
-## Valeur vs coût
-| Critère | Note 1–5 | Justification |
+## Value vs cost
+| Criterion | Score 1–5 | Rationale |
 |---|---|---|
-| Valeur utilisateur | | |
-| Alignement produit | | |
-| Effort estimé (5 = faible) | | |
-| Risque technique (5 = faible) | | |
-| Impact design system | | nouveaux composants ? |
+| User value | | |
+| Product fit | | |
+| Estimated effort (5 = low) | | |
+| Technical risk (5 = low) | | |
+| Design-system impact | | new components? |
 
-## Hypothèses à valider
-- H1 :
+## Assumptions to validate
+- H1:
 
-## Plus petite version utile (MVP)
+## Smallest useful version (MVP)
 - 
 
-## Verdict
-GO | GO sous conditions | NO-GO — <raison en une ligne>
+## Why this verdict
+<one line: the reason, and the conditions if any>

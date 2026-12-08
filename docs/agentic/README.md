@@ -1,188 +1,208 @@
-# Setup agentic — Android / Compose
+# Agentic setup: Android / Compose
 
-Kit spec-driven inspiré de spec-kit, pour un projet Android Jetpack Compose, pensé pour **limiter les tokens** : chaque outil renvoie à l'agent le minimum utile.
+A spec-driven kit inspired by spec-kit, for an Android Jetpack Compose project, designed to **limit tokens**: every tool hands the agent the minimum it needs.
+Everything in this repository is written in English.
 
-## Vue d'ensemble
+This document explains the *why* and the moving parts. It does not repeat the command reference: **`AGENTS.md` owns the day-to-day commands**, `./ag help` lists every command, and `./ag docs --check` fails when a document quotes a command, profile, path or threshold that no longer exists.
+
+## Overview
 
 ```
-AGENTS.md                     point d'entrée unique de tous les agents (court, renvoie vers le reste)
-CLAUDE.md                     @AGENTS.md + spécificités Claude Code
-ag                            CLI unique : ticket · task · board · check · ds · init · adr
+AGENTS.md                     single entry point of every agent (short, links to the rest)
+CLAUDE.md                     @AGENTS.md + Claude Code specifics
+ag                            the one CLI: ticket, task, check, ds, find, init, guard, doctor, docs, budget...
 .agents/
-  config.yml                  config de tout l'outillage
-  memory/                     constitution.md · project.md (faits, glossaire, pièges) · decisions/ (ADR, à la demande)
-  commands/                   source des commandes /sdd-* (format neutre)
-  templates/                  idea · spec · plan · bug · review · adr
-  generated/                  design-system.json (./ag ds, servi par le MCP)
-tickets/F-012-slug/           ticket.yml (ticket + sous-tâches) · idea · spec · plan · review   |  B-007-slug/ : ticket.yml · bug.md
+  config.yml                  configuration of all the tooling
+  approvals.yml               human-only exceptions to the guard
+  memory/                     constitution.md, project.md (facts, glossary, pitfalls), decisions/ (ADRs)
+  commands/                   source of the /sdd-* commands (neutral format)
+  templates/                  idea, spec, plan, bug, review, adr
+  generated/                  design-system.json (./ag ds, served by the MCP server)
+tickets/F-012-slug/           ticket.yml (ticket + sub-tasks), idea, spec, plan, review
+tickets/B-007-slug/           ticket.yml, bug.md
 tools/
-  tickets/                    store · CLI · board web
-  harness/                    check.py (Gradle sur les modules modifiés + dépendants → une ligne par problème) · scope.py · guard.py
-  hooks/pre-commit            exécute ./ag guard --staged (./ag hooks install)
-  tests/                      tests de l’outillage (./ag selftest) · fixtures · golden
-  design_system/              extracteur Compose → JSON + config detekt
-  mcp/design_system_mcp.py    serveur MCP : ds_search · ds_component · ds_tokens
-  agentic/                    init_tools.py (./ag init) · adr.py · doctor.py (./ag doctor, hooks) · common.py
-design-system/                module Compose annoté (exemple : 3 composants + tokens)
-detekt-rules/                 3 règles detekt d'enforcement du design system (+ tests)
-build-logic/                  convention plugin `agentic.quality` (detekt, ktlint, compose-rules, lint)
-config/detekt/                detekt.yml + design-system.generated.yml (généré)
+  tickets/                    store, ids (collision-free numbers), CLI, web board
+  harness/                    check.py (Gradle on changed modules), scope.py, guard.py
+  design_system/              Compose extractor: JSON catalog + detekt config
+  mcp/design_system_mcp.py    MCP server: ds_search, ds_component, ds_tokens (also usable as ./ag ds search...)
+  agentic/                    init_tools.py, doctor.py, doccheck.py, budget.py, find.py, adr.py, common.py
+  hooks/pre-commit            runs the guard before each commit
+  tests/                      tests of the tooling itself (./ag selftest), fixtures, golden files
+design-system/                annotated Compose module (example: a few components + tokens)
+detekt-rules/                 custom detekt rules enforcing the design system (with tests)
+build-logic/                  convention plugin `agentic.quality` (detekt, ktlint, Compose rules, lint)
+config/detekt/                detekt.yml + design-system.generated.yml (generated)
+scripts/bootstrap.sh          one-shot setup of a fresh clone
 ```
 
-Commités : tout ce qui précède, y compris `.agents/generated/` et `design-system.generated.yml` (la CI vérifie qu'ils sont à jour).
-Locaux, ignorés par git : les fichiers produits par `./ag init` (`.claude/commands/`, `.mcp.json`, `.cursor/`, `.github/prompts/`, `.vscode/mcp.json`, `.gemini/`), `build/agentic/`, `.codegraph/`.
+Committed: everything above, including `.agents/generated/` and `config/detekt/design-system.generated.yml` (CI checks they are current).
+Local, git-ignored: the files `./ag init` writes for your tool (`.claude/commands/`, `.mcp.json`, `.cursor/`, `.github/prompts/`, `.vscode/mcp.json`, `.gemini/`), `build/agentic/` and `.codegraph/`.
 
-## Tickets et sous-tâches
+## One fact, one owner
 
-| | Ticket | Sous-tâche |
+Duplicated rules drift. Each fact has one home, and the other documents link to it.
+
+| Fact | Owner | Checked by |
 |---|---|---|
-| C'est | ce qu'on livre : une feature ou un bug | comment on l'implémente, découlé du plan |
-| Identifiant | `F-012` (feature) · `B-007` (bug) | `F-012.3` |
-| Porte | spec (ou bug.md), plan, review | fichiers, exigences couvertes, composants Ds, critères d'acceptation |
-| Statuts | `idea → spec → plan → dev → review → done` · `rejected` | `todo · in_progress · blocked · review · done` |
+| Rules that bind every change | `.agents/memory/constitution.md` | reviews cite it by article |
+| Code-size, complexity, formatting thresholds | `config/detekt/detekt.yml` (the constitution does not restate them) | `./ag docs --check` |
+| Commands an agent runs | `AGENTS.md` (table), `ag` (the real list) | `./ag docs --check` |
+| Quality profiles | `.agents/config.yml` | `./ag docs --check` |
+| Design system API | the Kotlin code of `:design-system` | `./ag ds --check` |
+| Project facts, glossary, pitfalls | `.agents/memory/project.md` | `./ag budget` (size) |
+| Slash commands | `.agents/commands/` (generated per tool) | `./ag init --check` |
+| Ticket state | `tickets/*/ticket.yml`, edited through the CLI | `./ag guard`, `./ag ticket validate` |
 
-`dev` et `review` sont calculés : dès qu'une sous-tâche démarre le ticket passe en `dev`, quand toutes sont finies il passe en `review`. Le schéma de `ticket.yml` est documenté dans `tickets/README.md`.
+## Tickets, sub-tasks, gates
 
-| Action | Commande |
+| | Ticket | Sub-task |
+|---|---|---|
+| What it is | what we deliver: a feature or a bug | how we implement it, derived from the plan |
+| Identifier | `F-012` (feature), `B-007` (bug) | `F-012.3` |
+| Holds | spec (or bug.md), plan, review | files, covered requirements, Ds components, acceptance criteria |
+| Statuses | `idea`, `spec`, `plan`, `dev`, `review`, `done`, `rejected` | `todo`, `in_progress`, `blocked`, `review`, `done` |
+
+`dev` and `review` are computed: the ticket moves to `dev` when a sub-task starts and to `review` when all are done. The `ticket.yml` schema is in `tickets/README.md`. A complete worked example, from spec to done, is in `docs/agentic/example-ticket/`.
+
+An agent cannot skip a step: every `/sdd-*` command starts with `./ag gate <step> <ID>`, and the CLI applies the same checks itself (`--force` bypasses one and leaves a log entry).
+
+| Step | Prerequisite | Enforced by |
+|---|---|---|
+| specify | if `idea.md` exists: front matter `verdict: go` (or `go-with-conditions`) | `/sdd-specify` |
+| plan | `spec.md` with requirement lines (`FR-001 …`) and no `[NEEDS CLARIFICATION]` marker left | `/sdd-plan` |
+| tasks | `plan.md` no longer the untouched template (`status: approved` if `tickets.require_plan_approval: true`) | `task add`, `ticket set status=plan` |
+| implement | plan and sub-tasks (bug: assessment confirmed), dependencies done | `task start` |
+| bug-fix | `bug.md` front matter: `verdict: confirmed` and a non-empty `fix_scope` | `task add` (files limited to the scope) |
+| bug-test | fix sub-tasks done | `/sdd-bug-test` |
+| done | sub-tasks done, plus review `verdict: approve` (feature) or bug `resolution: resolved` | `ticket done` |
+
+### What the gates read: front matter, not prose
+
+Ticket documents are Markdown for people and a few YAML front matter keys for machines:
+
+```markdown
+---
+verdict: approve
+---
+# F-012 — Review: …
+```
+
+The gates read **only** those keys (`status` in spec and plan, `verdict` in idea/review/bug, `fix_scope` and `resolution` in bug), plus two cheap content checks: the spec has requirement lines starting with `FR` and no `[NEEDS CLARIFICATION]`, and the plan is not the untouched template. Everything else is yours: rename, reorder or delete sections, add your own, write in any language. The kit ships English templates only and no translations. If your team writes the key values in another language, set them under `gates.values` in `.agents/config.yml`. A malformed front matter block is reported with the file and the YAML error.
+
+### Ticket numbers without collisions
+
+The next number used to be "highest folder in this working tree, plus one", so two branches or two people both created `F-005`. Now (`tools/tickets/ids.py`):
+
+1. the number is the highest seen in this working tree, in every other worktree (uncommitted tickets included), in `tickets/` of every local and remote branch, and in the remote's claims;
+2. the id is then **claimed on the remote**: `git push --force-with-lease=refs/ag/ids/F-005:`, which git executes atomically on the server. The loser of a race gets a rejection and takes the next number. Everyone else sees the claim on their next creation, before any ticket file is pushed;
+3. one lock, stored in git's common directory, serializes all writers of the clone, whatever worktree they run in; it records its owner's pid and is stolen only from a dead process.
+
+The claim is a tiny parentless commit on the empty tree with a random nonce: it never publishes local work, and two claimants never push the same object. `tickets.claim_remote` is `off`, `best-effort` (default: warn in the ticket log and continue locally when the remote is unreachable) or `required`. `./ag ticket claims` lists claims (including tickets nobody has pushed yet). CI still fails on a duplicate id, as the safety net.
+
+`./ag ticket export` prints every ticket as JSON or markdown for an issue-tracker importer. It is one-way on purpose: the kit does not post to external services. `./ag ticket audit` lists every `--force` ever used and whether a human approved it. Merge conflicts in a `ticket.yml` log are resolved by hand, then `./ag ticket validate`.
+
+## Workflow and commands
+
+| Command | Produces | Suggested model |
+|---|---|---|
+| `/sdd-idea` | ticket at status `idea` + `idea.md`, `verdict` go/no-go | strong |
+| `/sdd-specify` | `spec.md`: user stories, identified FR/NFR/AC, UI states | strong |
+| `/sdd-clarify` | questions one at a time, spec updated | strong |
+| `/sdd-plan` | `plan.md`: files, contracts, constitution check, design system, decisions | strong |
+| `/sdd-tasks` | sub-tasks with files, requirements, Ds components, criteria | medium (`sonnet`) |
+| `/sdd-analyze` | read-only report: coverage, inconsistencies, violations | strong |
+| `/sdd-implement` | one sub-task, tests first, `./ag check verify`, status | medium (`sonnet`) |
+| `/sdd-review` | `review.md`, fix sub-tasks | strong |
+| `/sdd-bug-assess` | read-only: `bug.md` (report, reproduction, cause, fix scope, verdict) | strong |
+| `/sdd-bug-fix` | sub-tasks limited to the assessed scope, test first | medium (`sonnet`) |
+| `/sdd-bug-test` | read-only: replays the original reproduction, verdict resolved / not resolved | medium (`sonnet`) |
+| `/sdd-remember` | compact update of `project.md` (reviewed by you) | small (`haiku`) |
+
+Commands are written once in `.agents/commands/`; each developer generates the ones for their tool with `./ag init <tool>` and re-runs it after editing a command. `./ag init --check` (also part of `./ag doctor`) reports generated files that are missing, stale or left over. A tool without slash commands reads `.agents/commands/<cmd>.md` directly (instruction in `AGENTS.md`).
+
+### Supported tools
+
+All four tools are generated from the same sources. What is *tested* is the structure of each output (`tools/tests/test_init_tools.py`); only Claude Code is exercised in the real tool by the maintainers. Treat the others as best-effort and report format changes.
+
+| Tool | Commands | MCP config | Argument placeholder |
+|---|---|---|---|
+| Claude Code | `.claude/commands/*.md` | `.mcp.json` | `$ARGUMENTS` |
+| Cursor | `.cursor/commands/*.md` | `.cursor/mcp.json` | plain-text instruction |
+| GitHub Copilot (VS Code) | `.github/prompts/*.prompt.md` | `.vscode/mcp.json` | `${input:args}` |
+| Gemini CLI | `.gemini/commands/*.toml` | `.gemini/settings.json` | `{{args}}` |
+
+## Design system: mandatory, through MCP
+
+The Compose code of `:design-system` is the only source of truth. Annotations and KDoc carry what an agent needs to know (`@DsComponent(category, replaces)`, `@DsTokens`, `@DsTokenValues`, `@param`, `@usage`, `@avoid`, `@sample`).
+
+`./ag ds` generates `.agents/generated/design-system.json` (served by the `design-system` MCP server and by `./ag ds search|component|tokens` when MCP is not loaded) and `config/detekt/design-system.generated.yml` (every `replaces` becomes a forbidden import outside the module). `./ag ds --check` fails on a stale catalog or an undocumented public composable. The scanner is covered by a golden test over tricky Kotlin (generic functions, lambda defaults, strings with brackets).
+
+Three locks make the agent go through the design system:
+
+| Lock | What it guarantees | Where |
+|---|---|---|
+| Instructions | query before writing UI, never guess a parameter | `AGENTS.md`, `/sdd-plan`, `/sdd-tasks`, `/sdd-implement` |
+| Traceability | a sub-task touching a UI file declares its components (`ds:`); they must exist in the catalog **and** appear in the code | `./ag task done`, `./ag check verify` (`ds-trace`); UI files are defined by `ui_files` in `config.yml` |
+| detekt | no replaced Material component, no `Color(...)`, no `16.dp` / `14.sp` outside the design system | `./ag check`, CI |
+
+Known limit: traceability proves a component is used, not that it is used well. That is the role of `/sdd-review`.
+
+## Quality harness
+
+| Profile | What | Scope |
+|---|---|---|
+| `fast` | detekt (+ ktlint, Compose rules, DS rules) + Android Lint | changed modules and their dependents |
+| `verify` | `fast` + unit tests + current DS catalog + DS traceability + docs check + context budget | changed modules: **required before `task done`** |
+| `full` | `verify` + assemble + ticket validation | all modules (CI) |
+
+Output is one line per finding (`file:line [rule] message`); the full log is in `build/agentic/last-run.log`. Lint runs per module (`checkDependencies = false`), legacy findings are frozen in `lint-baseline.xml`, and pure Kotlin modules are skipped.
+
+**Scope of "changed".** The base to compare with is, in order: `AG_BASE`; the merge-base with `origin/main` (or `main`) when the branch has diverged; the last green commit (`build/agentic/last-green`, written by a passing `verify` or `full`) when you are already on the base branch; otherwise unknown, and every module is checked. A commit that is already made is therefore never mistaken for "no change". The checked modules are the changed ones plus every module that depends on them (the graph is read from `project(":x")` and `projects.x` in the build files). `harness.global_modules` (`:detekt-rules`) forces a full check.
+
+## Guard: closing the bypasses
+
+The gates guide the agent but do not stop it from editing `ticket.yml` by hand or running `git commit --no-verify`. Three layers close that:
+
+| Layer | Where | Catches |
+|---|---|---|
+| `pre-commit` hook | `tools/hooks/pre-commit` runs `./ag guard --staged` (enabled by `./ag hooks install`) | baseline growth, hand-edited status, unapproved `--force` |
+| CI | `.github/workflows/agentic-quality.yml` runs `./ag guard --ci`, `./ag selftest`, `./ag check full` | all of the above, including `--no-verify` (CI compares with the PR base) |
+| `CODEOWNERS` | `.github/CODEOWNERS` (to fill in) | a PR that rewrites the rules cannot merge without a human |
+
+What `./ag guard` checks: **baselines** (`detekt-baseline.xml` and `lint-baseline.xml` never gain an entry, C-6), **forced** (no new `FORCED` log line without approval), **tickets** (every status change carries the `status=...` log line only the CLI writes, a new ticket carries `created`, a `done` ticket passes its `done` gate, `ticket validate` is clean).
+
+Exceptions live only in `.agents/approvals.yml` (`baseline_growth`, `forced`), edited **by a human**; an agent never touches it. Accepted limit: a determined agent can rewrite the guard itself, and only mandatory review (CODEOWNERS plus branch protection) covers that.
+
+## Cost reduction
+
+| Source of waste | Remedy |
 |---|---|
-| Créer | `./ag ticket new feature "Connexion par email" [--priority P1] [--labels auth] [--doc idea]` · `./ag ticket new bug "Crash panier vide"` |
-| Mettre à jour | `./ag ticket set F-012 title="…" priority=P1 labels=a,b assignee=… status=spec` |
-| Clore / rejeter / supprimer | `./ag ticket done F-012` · `./ag ticket reject F-012 "raison"` · `./ag ticket delete F-012 [--force]` (refusé si le travail a commencé : préférer `reject`) |
-| Sous-tâches | `./ag task add F-012 "titre" --files … --spec FR-001 --ds DsButton --accept "…" --deps 1` · `task set` · `task delete` |
-| Exécution | `./ag task next --context` · `task start` · `task done` · `task block "raison"` · `task log "…"` |
-| Vue d'ensemble | `./ag ticket list` · `./ag ticket show F-012` · `./ag board` (terminal) · `./ag ticket serve` (web) |
+| Instructions loaded every session | short `AGENTS.md`; tool-checked rules are not repeated in the constitution; `./ag budget` caps the always-on files (limits in `context_budget`) |
+| Exploring code in a loop | CodeGraph (MCP) first, then `./ag find <Name>` (declaration + file:line, no code graph needed), then line-range reads |
+| Re-reading the whole spec | `./ag task show F-012.3 --context` extracts only the cited requirements |
+| Gradle logs | `./ag check`: one line per finding |
+| Reading the design-system module | MCP `ds_search` / `ds_component`, or `./ag ds search|component` without MCP |
+| Useless MCP tool definitions | MCP is limited to the design system; tickets and harness go through the terminal |
+| Big model for mechanical work | `tier` per sub-task, `model:` per command |
+| Rediscovering the project | `project.md` stays under its line cap (facts, glossary, pitfalls) |
 
-Plusieurs agents peuvent travailler en parallèle : chaque écriture prend un verrou (`tickets/.lock`).
+The cheap path degrades gracefully: without CodeGraph or MCP the same questions are answered from the terminal, and `./ag doctor` says which tool is missing.
 
-Le **slug** (kebab-case minuscule, unique) vient du titre ou de `--slug login-crash` ; il est stocké dans `ticket.yml` et forme le nom du dossier. Toutes les commandes acceptent l'id ou le slug. `./ag ticket rename F-012 "Nouveau titre" [--slug x]` garde titre, slug et dossier synchronisés.
-
-### Étapes verrouillées
-
-Un agent ne peut pas sauter d'étape : chaque `/sdd-*` commence par `./ag gate <étape> <ID>`, et le CLI applique les mêmes contrôles lui-même (`--force` les contourne, avec une trace dans le log).
-
-| Étape | Prérequis | Appliqué par |
-|---|---|---|
-| specify | si `idea.md` existe : verdict GO | `/sdd-specify` |
-| plan | `spec.md` avec exigences, plus aucun `[NEEDS CLARIFICATION]` | `/sdd-plan` |
-| tasks | `plan.md` rempli (approuvé si `tickets.require_plan_approval: true`) | `task add`, `ticket set status=plan` |
-| implement | plan + sous-tâches (bug : évaluation confirmée), dépendances terminées | `task start` |
-| bug-fix | `bug.md` : verdict « bug confirmé », reproduction, analyse, périmètre | `task add` (fichiers limités au périmètre) |
-| bug-test | sous-tâches du correctif terminées | `/sdd-bug-test` |
-| done | sous-tâches terminées + review `APPROVE` (feature) ou `Verdict : résolu` (bug) | `ticket done` |
-
-## Workflow
-
-```
-Feature : /sdd-idea → /sdd-specify → /sdd-clarify → /sdd-plan → /sdd-tasks → /sdd-analyze → /sdd-implement (×N) → /sdd-review
-Bug     : /sdd-bug-assess "<rapport>" slug=login-crash → /sdd-bug-fix B-007 → /sdd-bug-test B-007
-Mémoire : /sdd-remember
-```
-
-| Commande | Produit | Modèle conseillé |
-|---|---|---|
-| `/sdd-idea` | ticket au statut `idea` + `idea.md`, verdict GO/NO-GO | fort |
-| `/sdd-specify` | `spec.md` : user stories, FR/NFR/AC identifiés, états UI | fort |
-| `/sdd-clarify` | questions une par une, spec mise à jour | fort |
-| `/sdd-plan` | `plan.md` : fichiers, contrats, constitution, DS, décisions | fort |
-| `/sdd-tasks` | sous-tâches avec fichiers, exigences, composants Ds, critères | moyen (`sonnet`) |
-| `/sdd-analyze` | rapport lecture seule : couverture, incohérences, violations | fort |
-| `/sdd-implement` | une sous-tâche, tests d'abord, `./ag check verify`, statut | moyen (`sonnet`) |
-| `/sdd-review` | `review.md`, sous-tâches de correction | fort |
-| `/sdd-bug-assess` | lecture seule : `bug.md` (rapport, reproduction, cause, périmètre du correctif, verdict) | fort |
-| `/sdd-bug-fix` | sous-tâches limitées au périmètre évalué, test d'abord | moyen (`sonnet`) |
-| `/sdd-bug-test` | lecture seule : rejoue la reproduction d'origine, verdict résolu / non résolu | moyen (`sonnet`) |
-| `/sdd-remember` | mise à jour compacte de `project.md` (validée par toi) | petit (`haiku`) |
-
-Les commandes sont écrites une fois dans `.agents/commands/`. Chaque développeur génère celles de son outil : `./ag init claude` (ou `cursor`, `copilot`, `gemini`, plusieurs à la fois). À relancer après modification d'une commande. Un outil sans slash commands lit directement `.agents/commands/<cmd>.md` (consigne dans `AGENTS.md`).
-
-## Design system : obligatoire, via MCP
-
-Le code Compose de `:design-system` est la seule source de vérité. Annotations et KDoc portent ce que l'agent doit savoir (`@DsComponent(category, replaces)`, `@DsTokens`, `@DsTokenValues`, `@param`, `@usage`, `@avoid`, `@sample`).
-
-`./ag ds` génère :
-- `.agents/generated/design-system.json`, servi par le MCP `design-system` : `ds_search "champ email"`, `ds_component DsTextField` (signature, paramètres, règles, exemple), `ds_tokens color` ;
-- `config/detekt/design-system.generated.yml` : chaque `replaces` devient un import interdit hors du module.
-
-`./ag ds --check` échoue si le catalogue est périmé ou si un composable public du DS n'est pas annoté/documenté.
-
-Trois verrous obligent l'agent à passer par le DS :
-
-| Verrou | Ce qu'il garantit | Où |
-|---|---|---|
-| Consignes | interroger `ds_search`/`ds_component` avant tout code UI, ne jamais deviner un paramètre | `AGENTS.md` §2, `/sdd-plan`, `/sdd-tasks`, `/sdd-implement` |
-| Traçabilité | une sous-tâche qui touche un fichier UI déclare ses composants (`ds:`), qui doivent exister dans le catalogue **et** apparaître dans le code | `./ag task done`, `./ag check verify/full` (`ds-trace`) ; fichiers UI définis par `ui_files` dans `config.yml` |
-| detekt | pas de composant Material remplacé, de `Color(…)`, de `16.dp`/`14.sp` hors du DS | `./ag check`, CI |
-
-Limite connue : la traçabilité vérifie que le composant est utilisé, pas qu'il l'est bien. C'est le rôle de `/sdd-review`.
-
-## Harness
-
-| Profil | Quoi | Portée |
-|---|---|---|
-| `fast` | detekt (+ ktlint, règles Compose, règles DS) + Android Lint | modules modifiés vs `main` |
-| `verify` | `fast` + tests unitaires + catalogue DS à jour + traçabilité DS | modules modifiés : **obligatoire avant `task done`** |
-| `full` | `verify` + assemble + validation des tickets | tous les modules (CI) |
-
-Sortie : une ligne par problème (`fichier:ligne [règle] message`), log complet dans `build/agentic/last-run.log`. Lint : uniquement le module (`checkDependencies = false`), existant gelé dans `lint-baseline.xml` (`./gradlew updateLintBaseline`), modules Kotlin purs ignorés.
-
-## Réduction des coûts
-
-| Source de gaspillage | Parade |
-|---|---|
-| Instructions chargées à chaque session | `AGENTS.md` court ; règles vérifiées par un outil non répétées dans la constitution ; fichiers agents en anglais |
-| Exploration du code en boucle | CodeGraph (MCP) d'abord, lecture par plages de lignes |
-| Relire toute la spec | `./ag task show F-012.3 --context` n'extrait que les exigences citées |
-| Logs Gradle | `./ag check` : une ligne par problème |
-| Lire le module DS | MCP `ds_search` / `ds_component` |
-| Définitions d'outils MCP inutiles | MCP limité au design system ; tickets et harness via le terminal |
-| Gros modèle pour du mécanique | `tier` par sous-tâche, `model:` par commande |
-| Redécouvrir le projet | `project.md` ≤ 150 lignes (faits, glossaire, pièges) |
-
-**CodeGraph** (tree-sitter + SQLite local, Kotlin supporté) :
+CodeGraph (tree-sitter + local SQLite, Kotlin supported):
 ```bash
 npm i -g @colbymchenry/codegraph && codegraph install && codegraph init -i
 ```
 
-## Versions
-
-detekt 1.23.8 (dernière stable) + compose-rules 0.4.x. detekt 2.0 est en alpha ; la migration passera par les coordonnées `dev.detekt:*` et compose-rules 0.5.x. Les règles du kit n'utilisent que le PSI : migration mécanique.
-
-
-## Garde-fous (anti-contournement)
-
-Les portes (`./ag gate`, `--force` journalisé) guident l'agent ; elles ne l'empêchent pas d'éditer `ticket.yml` à la main ou de
-lancer `git commit --no-verify`. Trois couches ferment ces portes :
-
-| Couche | Où | Ce qu'elle attrape |
-|---|---|---|
-| Hook `pre-commit` | `tools/hooks/pre-commit` → `./ag guard --staged` (activé par `./ag hooks install`) | croissance d'un baseline, statut modifié à la main, `--force` non approuvé |
-| CI | `.github/workflows/agentic-quality.yml` → `./ag guard --ci`, `./ag selftest`, `./ag check full` | tout ce qui précède, y compris `--no-verify` (la CI compare avec la base de la PR) |
-| `CODEOWNERS` | `.github/CODEOWNERS` (à renseigner) | une PR qui réécrit les règles (`tools/`, `.agents/`, `config/`) ne fusionne pas sans un humain |
-
-Contrôles de `./ag guard` : **baselines** (`detekt-baseline.xml`, `lint-baseline.xml` ne gagnent jamais d'entrée, C-6) ·
-**forced** (aucune nouvelle ligne `FORCED` dans un journal de ticket sans approbation) · **tickets** (tout changement de
-statut porte la ligne de journal `status=…` que seul le CLI écrit ; un ticket `done` passe sa porte `done` ; `ticket validate` propre).
-
-Exceptions : uniquement dans `.agents/approvals.yml` (`baseline_growth`, `forced`), édité **par un humain**. Un agent n'y touche jamais.
-Limite assumée : un agent déterminé peut réécrire le guard lui-même ; seule la revue obligatoire (`CODEOWNERS` + protection de
-branche) le couvre, d'où la nécessité de renseigner `.github/CODEOWNERS`.
-
-## Portée de `./ag check` (fichiers modifiés)
-
-Base de comparaison, dans l'ordre : `AG_BASE` → merge-base avec `origin/main` (ou `main`) si la branche a divergé → dernier commit
-vert (`build/agentic/last-green`, écrit par un `verify`/`full` réussi) quand on est déjà sur la branche de base → **inconnue**, et
-alors tous les modules sont vérifiés. Un commit déjà fait n'est donc plus jamais pris pour « aucun changement ».
-Modules vérifiés = modules modifiés **+ ceux qui en dépendent** (graphe lu dans les `build.gradle*` : `project(":x")` et `projects.x`).
-`harness.global_modules` (`:detekt-rules`) force la vérification de tout. `./ag check <profil> --dry-run` affiche la commande.
-
-## Mise en route et diagnostic
+## Setup and diagnostics
 
 ```bash
-./scripts/bootstrap.sh [claude|cursor|copilot|gemini]   # clone neuf : hooks, ./ag init, catalogue, CodeGraph, rapport
-./ag doctor                                              # ok / WARN / FAIL par vérification
-./ag selftest                                            # tests de l'outillage (unittest, sans dépendance)
+./scripts/bootstrap.sh [claude|cursor|copilot|gemini]   # fresh clone: hooks, ./ag init, catalog, CodeGraph, report
+./ag doctor                                              # ok / WARN / FAIL per check
+./ag selftest                                            # tests of the tooling (unittest, no extra dependency)
 ```
 
-`./ag selftest` couvre la résolution de la base, le graphe de modules, les portes de tickets, le guard (dont le hook réel) et
-un test *golden* de l'extracteur design-system (`tools/tests/golden/`, à régénérer avec `UPDATE_GOLDEN=1 ./ag selftest` après un
-changement voulu). Un ticket complet de bout en bout est fourni dans `docs/agentic/example-ticket/`.
+`./ag selftest` covers base resolution, the module graph, ticket gates and ids (worktrees, branches, a real bare remote), the guard (including the real hook), per-tool init output, the docs check, the budget and a golden test of the extractor (`tools/tests/golden/`, refresh with `UPDATE_GOLDEN=1 ./ag selftest` after an intended change).
+
+## Versions
+
+detekt 1.23.8 (latest stable) + compose-rules 0.4.x. detekt 2.0 is in alpha; the move will go through the `dev.detekt:*` coordinates and compose-rules 0.5.x. The kit's rules only use the PSI, so the migration is mechanical.

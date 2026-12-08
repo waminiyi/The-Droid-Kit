@@ -6,11 +6,15 @@
 #   ./ag gate <step> <ID> prerequisites of a workflow step (specify, plan, tasks, implement, bug-fix…)
 #   ./ag check <fast|verify|full> [--all] [--module :x]
 #   ./ag ds [--check]    regenerate the design-system catalog (MCP) + detekt config
+#   ./ag ds search|component|tokens ...   the MCP tools from the terminal (when the MCP server is not loaded)
+#   ./ag find <Name>     locate Kotlin declarations (file:line) without a code graph
+#   ./ag budget          always-on context size vs its budget
 #   ./ag init <claude|cursor|copilot|gemini>...   generate slash commands + MCP config for your tool
 #   ./ag adr new "title" project-wide architecture decision record
 #   ./ag guard [--staged|--ci]   anti-bypass checks (baselines never grow, no hand-edited gates); pre-commit + CI
 #   ./ag hooks install   enable the pre-commit guard (git core.hooksPath)
 #   ./ag doctor          check this machine/clone: tools, hooks, generated files, catalog, tickets
+#   ./ag docs --check    docs vs tooling: quoted commands, paths, profiles and thresholds exist (single source of truth)
 #   ./ag selftest        unit + integration tests of the tooling itself
 #   ./ag bootstrap [tool] one-shot setup of a fresh clone (hooks, init, catalog, CodeGraph, doctor)
 set -euo pipefail
@@ -39,14 +43,20 @@ case "$cmd" in
   board)     need tools/tickets/tickets.py; py tools/tickets/tickets.py ticket board ;;
   gate)      need tools/tickets/gates.py; py tools/tickets/tickets.py gate "$@" ;;
   check|c)   need tools/harness/check.py; py tools/harness/check.py "$@" ;;
-  ds)        need tools/design_system/extract.py; py tools/design_system/extract.py "$@" ;;
+  ds)        case "${1:-}" in
+               search|component|tokens) need tools/mcp/design_system_mcp.py; py tools/mcp/design_system_mcp.py --cli "$@" ;;
+               *) need tools/design_system/extract.py; py tools/design_system/extract.py "$@" ;;
+             esac ;;
+  find)      need tools/agentic/find.py; py tools/agentic/find.py "$@" ;;
+  budget)    need tools/agentic/budget.py; py tools/agentic/budget.py "$@" ;;
   init)      need tools/agentic/init_tools.py; py tools/agentic/init_tools.py "$@" ;;
   adr)       need tools/agentic/adr.py; py tools/agentic/adr.py "$@" ;;
   guard)     need tools/harness/guard.py; py tools/harness/guard.py "$@" ;;
   hooks)     need tools/agentic/doctor.py; py tools/agentic/doctor.py hooks "$@" ;;
   doctor)    need tools/agentic/doctor.py; py tools/agentic/doctor.py doctor "$@" ;;
+  docs)      need tools/agentic/doccheck.py; py tools/agentic/doccheck.py "$@" ;;
   bootstrap) exec ./scripts/bootstrap.sh "$@" ;;
   selftest)  need tools/tests/__init__.py; py -m unittest discover -s tools/tests -t . "$@" ;;
-  help|-h|--help) sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//' ;;
+  help|-h|--help) sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//' ;;
   *) echo "unknown command: $cmd (./ag help)" >&2; exit 2 ;;
 esac

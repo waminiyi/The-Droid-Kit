@@ -6,6 +6,9 @@ Tickets   ./ag ticket new feature|bug "title" [--slug login-crash] [--priority P
           ./ag ticket show F-012|login-crash · set F-012 priority=P1 · rename F-012 "title" [--slug x]
           ./ag ticket done F-012 · reject F-012 "reason"
           ./ag ticket delete F-012 [--force] · board · serve [--port 8765] · validate
+          ./ag ticket claims            ids claimed on the remote (refs/ag/ids/*), also unpushed tickets
+          ./ag ticket export [--format json|md] [--open]   hand tickets to an issue tracker importer
+          ./ag ticket audit [--strict]  every --force ever used, and whether a human approved it
 Sub-tasks ./ag task add F-012 "title" --files a.kt,b.kt --spec FR-001,US1 --ds DsButton --accept "…" --deps 1,2
           ./ag task next [--ticket F-012] [--context] · show F-012.3 [--context]
           ./ag task start|done|review|reopen F-012.3 · block F-012.3 "reason" · log F-012.3 "msg"
@@ -133,6 +136,44 @@ def ticket_validate(_args) -> int:
         return 1
     print(f"tickets: {len(store.load_all())} valid")
     return 0
+
+
+def ticket_claims(_args) -> int:
+    import ids
+    claims = ids.list_claims()
+    known = {t.id for t in store.load_all()}
+    for claim in claims:
+        here = "ticket here" if claim["id"] in known else "not in this checkout"
+        print(f"{claim['id']}  {claim['slug']:<28} {claim['author']}, {claim['date']}  ({here})")
+    print(f"{len(claims)} claim(s) on '{ids.remote_name()}'" if ids.has_remote() else "no git remote: nothing to list")
+    return 0
+
+
+def ticket_export(args) -> int:
+    data = store.export_data(include_closed=not args.open)
+    if args.format == "json":
+        print(json.dumps(data, indent=1, ensure_ascii=False))
+        return 0
+    print("| id | type | status | priority | title | progress |\n|---|---|---|---|---|---|")
+    for t in data:
+        print(f"| {t['id']} | {t['type']} | {t['status']} | {t['priority'] or ''} | {t['title']} | "
+              f"{t['progress']['done']}/{t['progress']['total']} |")
+    return 0
+
+
+def ticket_audit(args) -> int:
+    import yaml
+    path = store.ROOT / ".agents" / "approvals.yml"
+    approved = {str(e.get("id")) for e in ((yaml.safe_load(path.read_text(encoding="utf-8")) or {}).get("forced", []) or [])} \
+        if path.is_file() else set()
+    entries = store.forced_entries()
+    unapproved = 0
+    for e in entries:
+        ok = e["id"] in approved or e["ticket"] in approved
+        unapproved += not ok
+        print(f"{'approved  ' if ok else 'UNAPPROVED'} {e['id']:<9} {e['when']} [{e['agent']}] {e['what'][:110]}")
+    print(f"audit: {len(entries)} forced action(s), {unapproved} without human approval")
+    return 1 if args.strict and unapproved else 0
 
 
 def ticket_serve(args) -> int:
@@ -265,6 +306,14 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--force", action="store_true")
     p.set_defaults(func=ticket_delete)
     tk.add_parser("board", help="terminal board").set_defaults(func=ticket_board)
+    tk.add_parser("claims", help="ids claimed on the remote").set_defaults(func=ticket_claims)
+    p = tk.add_parser("export", help="all tickets as json or a markdown table")
+    p.add_argument("--format", choices=["json", "md"], default="json")
+    p.add_argument("--open", action="store_true", help="skip done and rejected tickets")
+    p.set_defaults(func=ticket_export)
+    p = tk.add_parser("audit", help="list every bypassed gate (--force) and its approval")
+    p.add_argument("--strict", action="store_true", help="exit 1 if any is not approved in .agents/approvals.yml")
+    p.set_defaults(func=ticket_audit)
     tk.add_parser("validate", help="ids, statuses, deps, cycles, spec anchors, Ds names").set_defaults(func=ticket_validate)
     p = tk.add_parser("serve", help="web board on localhost")
     p.add_argument("--port", type=int, default=8765)

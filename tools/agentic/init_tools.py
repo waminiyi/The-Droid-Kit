@@ -9,6 +9,13 @@ Generated files are local (git-ignored): each developer runs it for their own to
   ./ag init copilot           .github/prompts/sdd-*.prompt.md + .vscode/mcp.json
   ./ag init gemini            .gemini/commands/sdd-*.toml + .gemini/settings.json
   ./ag init claude cursor     several at once (re-run after editing .agents/commands)
+  ./ag init --check           exit 1 if a tool you already generated for is stale or incomplete (tools are detected)
+  ./ag init --check claude    same, for the named tools (a tool never generated for counts as missing)
+
+Support level (what this repo's tests cover, not a promise about a vendor's current format):
+  claude   commands + MCP config: the maintained path, used daily
+  cursor / copilot / gemini   generated from the same sources; structure and placeholders are tested
+                              (tools/tests/test_init_tools.py), but not exercised in the real tool by the maintainers
 """
 from __future__ import annotations
 
@@ -92,6 +99,46 @@ def mcp_configs(targets: list[str]) -> dict[Path, str]:
 
 GENERATORS = {"claude": claude, "copilot": copilot, "cursor": cursor, "gemini": gemini}
 
+# A tool counts as "in use" on this machine when its generated command directory exists.
+DETECT = {
+    "claude": ".claude/commands",
+    "cursor": ".cursor/commands",
+    "copilot": ".github/prompts",
+    "gemini": ".gemini/commands",
+}
+
+
+def build_files(tools: list[str]) -> dict[Path, str]:
+    """Every generated file (commands + MCP config) for these tools, without touching the disk."""
+    files: dict[Path, str] = {}
+    for name, meta, body in load_commands():
+        for tool in tools:
+            files.update(GENERATORS[tool](name, meta, body))
+    files.update(mcp_configs(tools))
+    return files
+
+
+def detect_tools() -> list[str]:
+    return [tool for tool, marker in DETECT.items() if (ROOT / marker).is_dir()]
+
+
+def drift(tools: list[str]) -> list[str]:
+    """Problems of the generated files on disk: missing, stale (sources edited since) or leftover commands."""
+    problems = []
+    expected = build_files(tools)
+    for path, content in sorted(expected.items()):
+        shown = path.relative_to(ROOT).as_posix()
+        if not path.exists():
+            problems.append(f"missing: {shown}")
+        elif path.read_text(encoding="utf-8") != content:
+            problems.append(f"stale: {shown}")
+    known = {p.parent for p in expected} | set()
+    for directory in sorted(known):
+        for leftover in directory.glob("sdd-*"):
+            if leftover not in expected:
+                problems.append(f"leftover (command removed from .agents/commands): {leftover.relative_to(ROOT).as_posix()}")
+    return problems
+
 
 IGNORE = {
     "claude": [".claude/commands/", ".mcp.json"],
@@ -103,16 +150,29 @@ IGNORE = {
 
 def main() -> int:
     parser = argparse.ArgumentParser(prog="ag init", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("tools", nargs="+", choices=sorted(GENERATORS))
+    parser.add_argument("tools", nargs="*", choices=sorted(GENERATORS))
+    parser.add_argument("--check", action="store_true", help="verify instead of writing")
     args = parser.parse_args()
 
-    files: dict[Path, str] = {}
-    for name, meta, body in load_commands():
-        for tool in args.tools:
-            files.update(GENERATORS[tool](name, meta, body))
-    files.update(mcp_configs(args.tools))
+    if args.check:
+        tools = args.tools or detect_tools()
+        if not tools:
+            print("init --check: no tool configured yet (run ./ag init <claude|cursor|copilot|gemini>)")
+            return 0
+        problems = drift(tools)
+        for problem in problems:
+            print(f"  {problem}")
+        print(f"init --check ({', '.join(tools)}): {'STALE: run ./ag init ' + ' '.join(tools) if problems else 'up to date'}")
+        return 1 if problems else 0
+    if not args.tools:
+        parser.error("name at least one tool (claude, cursor, copilot, gemini), or use --check")
+
+    files = build_files(args.tools)
     for path, content in files.items():
         write_if_changed(path, content, False, [])
+    for leftover in drift(args.tools):
+        if leftover.startswith("leftover"):
+            (ROOT / leftover.split(": ", 1)[1]).unlink(missing_ok=True)
 
     print(f"init: {len(files)} files for {', '.join(args.tools)}")
     gitignore = ROOT / ".gitignore"

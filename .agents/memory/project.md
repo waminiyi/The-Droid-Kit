@@ -28,21 +28,21 @@ Updated by `/sdd-remember` (human-reviewed). A line saying "not decided" is a fa
 ## Conventions not enforced by tools
 - ViewModel naming: `<Screen>ViewModel`, state `<Screen>UiState`, events `<Screen>Event`.
 - Package by feature, not by layer.
-- Specs, plans and reviews in French; code, KDoc and commits in English.
-- A feature is not "done" until `review.md` says `Verdict : APPROVE`.
+- English only, everywhere (code, specs, plans, reviews, tickets, commits).
+- A feature is not "done" until `review.md` has `verdict: approve` in its front matter.
 
 ## Commands
 - Harness: `./ag check fast|verify|full` (profiles in `.agents/config.yml`). Never raw `./gradlew` for checks.
-- Anti-bypass: `./ag guard` (also the pre-commit hook and a CI step). Tooling tests: `./ag selftest`. Environment: `./ag doctor`.
+- Anti-bypass: `./ag guard` (also the pre-commit hook and a CI step). Tooling tests: `./ag selftest`. Environment: `./ag doctor`. Docs vs tooling: `./ag docs --check`.
 - Fresh clone: `./scripts/bootstrap.sh`
 - Run app: `./gradlew :app:installDebug`
 
 ## Glossary
 Terms of the kit itself (there is no product domain yet: add domain terms with the first feature).
-| Term (FR) | Code name | Definition |
+| Term | Code name | Definition |
 |---|---|---|
 | Ticket | `F-012` / `B-007` | What we deliver: a feature or a bug, with its spec/plan/review in `tickets/<ID>-<slug>/` |
-| Sous-tâche | `F-012.3` | How a ticket is implemented, stored in its `ticket.yml`, executed by one agent session |
+| Sub-task | `F-012.3` | How a ticket is implemented, stored in its `ticket.yml`, executed by one agent session |
 | Gate | `./ag gate <step> <ID>` | Prerequisite check of a workflow step; the CLI enforces the critical ones itself |
 | Baseline | `*-baseline.xml` | Known findings tolerated for legacy code. May shrink, never grows (C-6) |
 | Approval | `.agents/approvals.yml` | Human-only exception to the guard (baseline growth, forced gate) |
@@ -54,4 +54,5 @@ Actionable lessons (max ~30). Format: `- <context>: <lesson> (source: F-012 | B-
 - System `python3` has no PyYAML: `./ag` and the MCP server fall back to `uv run --with pyyaml`; without uv, `pip install pyyaml` (source: step 5)
 - After any change in `:design-system` run `./ag ds`; `ds-check` fails on a stale catalog and on a public composable without `@DsComponent` (source: step 5)
 - Adding a baseline entry is refused by `./ag guard`: fix the finding. Only a human adds an approval (source: kit hardening)
-- `.claude/commands/` and `.mcp.json` are generated and gitignored: regenerate with `./ag init claude` on each clone (source: step 4)
+- `.claude/commands/` and `.mcp.json` are generated and gitignored: regenerate with `./ag init claude` on each clone; `./ag init --check` tells when they are stale (source: step 4)
+- Ticket ids are claimed on the remote (`refs/ag/ids/<ID>`): never reuse or hand-pick a number; `tickets.claim_remote` in `.agents/config.yml` (source: kit hardening)

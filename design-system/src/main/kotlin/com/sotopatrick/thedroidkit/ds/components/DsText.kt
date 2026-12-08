@@ -51,7 +51,7 @@ internal fun DsTextPreview() {
         Column(verticalArrangement = Arrangement.spacedBy(DsTheme.spacing.sm)) {
             DsText(text = "Mes commandes", style = DsTheme.typography.title)
             DsText(
-                text = "Livrée le 12 mars",
+                text = "Delivered on March 12",
                 style = DsTheme.typography.caption,
                 color = DsTheme.colors.onSurfaceVariant,
             )

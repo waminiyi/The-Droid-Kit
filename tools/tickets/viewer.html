@@ -71,7 +71,7 @@
 <header>
   <h1>Tickets</h1>
   <select id="type"><option value="">Features et bugs</option><option value="feature">Features</option><option value="bug">Bugs</option></select>
-  <input id="q" type="search" placeholder="Rechercher (id, titre, label, fichier)…">
+  <input id="q" type="search" placeholder="Search (id, title, label, file)…">
   <label><input id="hideClosed" type="checkbox" checked> masquer done / rejected</label>
   <span class="stats" id="stats"></span>
 </header>
@@ -133,7 +133,7 @@ function card(t) {
       ${(t.labels || []).map(l => `<span class="tag">#${esc(l)}</span>`).join("")}</div>
     <div class="title" data-open="${t.id}">${esc(t.title)}</div>
     ${total ? `<div class="bar"><span style="width:${Math.round(100 * done / total)}%"></span></div>
-      <div class="top"><button class="toggle" data-toggle="${t.id}">${isOpen ? "▾" : "▸"} ${done}/${total} sous-tâches</button></div>` : ""}
+      <div class="top"><button class="toggle" data-toggle="${t.id}">${isOpen ? "▾" : "▸"} ${done}/${total} sub-tasks</button></div>` : ""}
     ${total && isOpen ? `<div class="subs">${subs.map(sub).join("")}</div>` : ""}
   </div>`;
 }

@@ -15,8 +15,8 @@ Plan ticket $ARGUMENTS (first token = ticket id, rest = constraints).
 3. Write `plan.md` in the ticket folder from `.agents/templates/plan.md`:
    - the simplest design that satisfies every FR/NFR; no speculative abstraction (C-5);
    - exact files to create/modify; contracts as signatures only;
-   - constitution table filled honestly; ticket-local choices in `## Décisions`; a project-wide decision (new lib/module/pattern) needs `./ag adr new "title"`;
+   - constitution table filled honestly; ticket-local choices in a Decisions section; a project-wide decision (new lib/module/pattern) needs `./ag adr new "title"`;
    - Design system: components used, and missing components listed as separate `:design-system` work;
    - traceability table: every FR/NFR mapped.
-4. ≤ 2 pages. French prose, English identifiers. Then `./ag ticket set <ID> status=plan` (refused while the plan is empty).
+4. ≤ 2 pages. Then `./ag ticket set <ID> status=plan` (refused while the plan is empty).
 5. Reply with: summary (5 lines max), deviations/ADRs, next step `/sdd-tasks <ID>`.

@@ -4,7 +4,7 @@
   ./ag adr new "Use Koin for DI"   -> .agents/memory/decisions/ADR-0003-use-koin-for-di.md
   ./ag adr list
 
-Decisions that only concern one ticket go in the "Décisions" section of its plan.md instead.
+Decisions that only concern one ticket go in the "Decisions" section of its plan.md instead.
 """
 from __future__ import annotations
 

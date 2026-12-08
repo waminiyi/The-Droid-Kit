@@ -46,6 +46,6 @@ subtasks:
 log: [2026-12-07T10:00+01:00 [alice] created]
 ```
 
-Gates: `./ag gate <step> <ID>` checks the prerequisites of a step; `task add/start`, `ticket set status` and `ticket done` enforce them (`--force` bypasses and is logged).
+Gates read front matter keys of the ticket documents (see docs/agentic/README.md), not headings. `./ag gate <step> <ID>` checks the prerequisites of a step; `task add/start`, `ticket set status` and `ticket done` enforce them (`--force` bypasses and is logged).
 
 Lifecycle commands: `ticket set F-012 key=value` · `ticket reject F-012 "reason"` · `ticket done F-012` · `ticket delete F-012 [--force]` (refused once work started: prefer reject) · `task set|delete F-012.3`.

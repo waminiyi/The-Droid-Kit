@@ -11,4 +11,4 @@ Clarify the spec of ticket $ARGUMENTS (`tickets/<ID>-*/spec.md`).
 2. Rank by impact on design and tests. Keep at most 5.
 3. Ask them **one at a time**, each with 2–4 concrete options, your recommendation first. Wait for the answer.
 4. After each answer, update the spec immediately: replace the marker, add/adjust FR/AC (new ids at the end, never renumber), and append to `## Clarifications`: `- Q: … → R: … (YYYY-MM-DD)`.
-5. Set `Statut : clarified` in the spec. Reply with the changed requirement ids and next step `/sdd-plan <ID>`.
+5. Set `status: clarified` in the spec front matter. Reply with the changed requirement ids and next step `/sdd-plan <ID>`.

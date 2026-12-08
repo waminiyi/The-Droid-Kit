@@ -310,7 +310,7 @@
     "androidx.compose.material3.ElevatedButton",
     "androidx.compose.material3.FilledTonalButton"
    ],
-   "example": "DsTheme {\n    Column(verticalArrangement = Arrangement.spacedBy(DsTheme.spacing.sm)) {\n        DsButton(text = \"Continuer\", onClick = {})\n        DsButton(text = \"Annuler\", onClick = {}, style = DsButtonStyle.Tertiary)\n        DsButton(text = \"Envoyer\", onClick = {}, loading = true)\n    }\n}",
+   "example": "DsTheme {\n    Column(verticalArrangement = Arrangement.spacedBy(DsTheme.spacing.sm)) {\n        DsButton(text = \"Continue\", onClick = {})\n        DsButton(text = \"Cancel\", onClick = {}, style = DsButtonStyle.Tertiary)\n        DsButton(text = \"Send\", onClick = {}, loading = true)\n    }\n}",
    "file": "design-system/src/main/kotlin/com/sotopatrick/thedroidkit/ds/components/DsButton.kt"
   },
   {
@@ -435,7 +435,7 @@
    "replaces": [
     "androidx.compose.material3.Text"
    ],
-   "example": "DsTheme {\n    Column(verticalArrangement = Arrangement.spacedBy(DsTheme.spacing.sm)) {\n        DsText(text = \"Mes commandes\", style = DsTheme.typography.title)\n        DsText(\n            text = \"Livrée le 12 mars\",\n            style = DsTheme.typography.caption,\n            color = DsTheme.colors.onSurfaceVariant,\n        )\n    }\n}",
+   "example": "DsTheme {\n    Column(verticalArrangement = Arrangement.spacedBy(DsTheme.spacing.sm)) {\n        DsText(text = \"Mes commandes\", style = DsTheme.typography.title)\n        DsText(\n            text = \"Delivered on March 12\",\n            style = DsTheme.typography.caption,\n            color = DsTheme.colors.onSurfaceVariant,\n        )\n    }\n}",
    "file": "design-system/src/main/kotlin/com/sotopatrick/thedroidkit/ds/components/DsText.kt"
   },
   {

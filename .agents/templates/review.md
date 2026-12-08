@@ -1,17 +1,19 @@
-# <ID> — Review : <titre>
+---
+verdict: pending   # pending | approve | changes-requested  (read by ./ag ticket done)
+---
+# <ID> — Review: <title>
 
-- Périmètre : <diff base..head, sous-tâches>
-- Verdict : APPROVE | CHANGES REQUESTED
+Scope: <diff base..head, sub-tasks>
 
 ## Findings
-| # | Sévérité | Fichier:ligne | Constat | Règle (C-n / FR / DS) | Correction proposée |
+| # | Severity | File:line | Finding | Rule (C-n / FR / DS) | Proposed fix |
 |---|---|---|---|---|---|
 
-Sévérités : BLOCKER (bug, régression, faille, violation constitution) · MAJOR (exigence non couverte, test manquant) · MINOR (lisibilité, nommage).
+Severities: BLOCKER (bug, regression, vulnerability, constitution violation) · MAJOR (requirement not covered, missing test) · MINOR (readability, naming).
 
-## Couverture des exigences
-| Exigence | Implémentée | Testée |
+## Requirements coverage
+| Requirement | Implemented | Tested |
 |---|---|---|
 
 ## Harness
-<sortie résumée de `./ag check verify`>
+<summarized output of `./ag check verify`>

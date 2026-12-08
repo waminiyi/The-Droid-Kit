@@ -96,9 +96,9 @@ fun DsButton(
 internal fun DsButtonPreview() {
     DsTheme {
         Column(verticalArrangement = Arrangement.spacedBy(DsTheme.spacing.sm)) {
-            DsButton(text = "Continuer", onClick = {})
-            DsButton(text = "Annuler", onClick = {}, style = DsButtonStyle.Tertiary)
-            DsButton(text = "Envoyer", onClick = {}, loading = true)
+            DsButton(text = "Continue", onClick = {})
+            DsButton(text = "Cancel", onClick = {}, style = DsButtonStyle.Tertiary)
+            DsButton(text = "Send", onClick = {}, loading = true)
         }
     }
 }

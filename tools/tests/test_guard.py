@@ -113,15 +113,24 @@ class Tickets(KitRepoTest):
         self.ag_ticket("task", "done", "F-001.1")
         self.assertEqual(self.guard(base=self.base).returncode, 0, self.guard(base=self.base).stdout)
 
+    def test_a_brand_new_ticket_passes(self):
+        self.ag_ticket("ticket", "new", "feature", "Another", "--slug", "another")
+        self.assertEqual(self.guard(base=self.base).returncode, 0, self.guard(base=self.base).stdout)
+
+    def test_a_hand_written_new_ticket_is_caught(self):
+        folder = self.root / "tickets/F-009-fake"
+        write(self.root, "tickets/F-009-fake/ticket.yml", "id: F-009\ntype: feature\ntitle: Fake\nslug: fake\nstatus: done\n")
+        write(self.root, "tickets/F-009-fake/spec.md", "# F-009\n")
+        self.assertIn("new ticket without a `created` log entry", self.messages(self.guard(base=self.base)))
+
     def test_a_forced_gate_needs_a_human_approval(self):
-        shutil.rmtree(self.root / "tickets/F-001-login")
-        self.ag_ticket("ticket", "new", "feature", "Login", "--slug", "login")  # fresh ticket: spec/plan are templates
-        base = commit_all(self.root, "reset ticket")
-        self.ag_ticket("task", "add", "F-001", "Early", "--force")
+        self.ag_ticket("ticket", "new", "feature", "Fresh", "--slug", "fresh")  # spec and plan are still templates
+        base = commit_all(self.root, "fresh ticket")
+        self.ag_ticket("task", "add", "F-002", "Early", "--force")
         result = self.guard(base=base)
         self.assertEqual(result.returncode, 1)
-        self.assertIn("[forced] F-001", self.messages(result))
-        write(self.root, ".agents/approvals.yml", "forced:\n  - {id: F-001, reason: test}\n")
+        self.assertIn("[forced] F-002", self.messages(result))
+        write(self.root, ".agents/approvals.yml", "forced:\n  - {id: F-002, reason: test}\n")
         self.assertEqual(self.guard(base=base).returncode, 0)
 
     def test_hand_edited_ticket_status_is_caught(self):

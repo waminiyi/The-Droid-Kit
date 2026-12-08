@@ -1,0 +1,130 @@
+"""./ag init for every supported tool: same sources, per-tool formats, drift detection."""
+import json
+import sys
+import unittest
+
+from helpers import KitRepoTest, clean_env, commit_all
+
+try:
+    import tomllib
+except ImportError:  # Python < 3.11
+    tomllib = None
+
+import subprocess
+
+
+def commands(root):
+    return sorted(p.stem for p in (root / ".agents" / "commands").glob("*.md"))
+
+
+class Generate(KitRepoTest):
+    def init(self, *args, check=True):
+        result = subprocess.run([sys.executable, "tools/agentic/init_tools.py", *args], cwd=self.root,
+                                capture_output=True, text=True, env=clean_env())
+        if check:
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        return result
+
+    def test_claude_files_and_frontmatter(self):
+        self.init("claude")
+        names = commands(self.root)
+        self.assertEqual(sorted(p.stem for p in (self.root / ".claude/commands").glob("*.md")), names)
+        text = (self.root / ".claude/commands/sdd-plan.md").read_text()
+        self.assertTrue(text.startswith("---\n"))
+        self.assertIn("$ARGUMENTS", text)
+        self.assertIn("description:", text.split("---")[1])
+        servers = json.loads((self.root / ".mcp.json").read_text())["mcpServers"]
+        self.assertEqual(servers["design-system"]["args"][-1], "tools/mcp/design_system_mcp.py")
+
+    def test_cursor_files_replace_the_arguments_placeholder(self):
+        self.init("cursor")
+        self.assertEqual(sorted(p.stem for p in (self.root / ".cursor/commands").glob("*.md")), commands(self.root))
+        self.assertNotIn("$ARGUMENTS", (self.root / ".cursor/commands/sdd-plan.md").read_text())
+        args = json.loads((self.root / ".cursor/mcp.json").read_text())["mcpServers"]["design-system"]["args"]
+        self.assertEqual(args[-1], "${workspaceFolder}/tools/mcp/design_system_mcp.py")
+
+    def test_copilot_prompts_use_the_input_variable_and_vscode_mcp_shape(self):
+        self.init("copilot")
+        files = sorted((self.root / ".github/prompts").glob("*.prompt.md"))
+        self.assertEqual([p.name.removesuffix(".prompt.md") for p in files], commands(self.root))
+        text = (self.root / ".github/prompts/sdd-plan.prompt.md").read_text()
+        self.assertIn("${input:args}", text)
+        self.assertNotIn("$ARGUMENTS", text)
+        server = json.loads((self.root / ".vscode/mcp.json").read_text())["servers"]["design-system"]
+        self.assertEqual(server["type"], "stdio")
+
+    @unittest.skipIf(tomllib is None, "needs Python 3.11+ (tomllib)")
+    def test_gemini_commands_are_valid_toml(self):
+        self.init("gemini")
+        for path in (self.root / ".gemini/commands").glob("*.toml"):
+            data = tomllib.loads(path.read_text())
+            self.assertTrue(data["prompt"].strip(), path.name)
+            self.assertTrue(data["description"], path.name)
+        self.assertIn("{{args}}", (self.root / ".gemini/commands/sdd-plan.toml").read_text())
+        self.assertIn("design-system", json.loads((self.root / ".gemini/settings.json").read_text())["mcpServers"])
+
+    def test_several_tools_at_once(self):
+        self.init("claude", "cursor")
+        self.assertTrue((self.root / ".claude/commands").is_dir() and (self.root / ".cursor/commands").is_dir())
+
+    def test_every_command_has_a_description_and_no_tool_specific_syntax_leaks(self):
+        for tool in ("cursor", "copilot", "gemini"):
+            self.init(tool)
+        for path in list((self.root / ".cursor").rglob("*.md")) + list((self.root / ".github/prompts").glob("*")) \
+                + list((self.root / ".gemini/commands").glob("*")):
+            self.assertNotIn("$ARGUMENTS", path.read_text(), path.name)
+
+
+class Drift(Generate):
+    def test_nothing_configured_is_not_an_error(self):
+        result = self.init("--check")
+        self.assertIn("no tool configured", result.stdout)
+
+    def test_fresh_generation_is_up_to_date(self):
+        self.init("claude")
+        self.assertIn("up to date", self.init("--check").stdout)  # tools are detected from the generated folder
+
+    def test_edited_source_makes_generated_files_stale(self):
+        self.init("claude")
+        path = self.root / ".agents/commands/sdd-plan.md"
+        path.write_text(path.read_text() + "\nNew rule.\n")
+        result = self.init("--check", check=False)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("stale: .claude/commands/sdd-plan.md", result.stdout)
+        self.init("claude")
+        self.assertEqual(self.init("--check", check=False).returncode, 0)
+
+    def test_deleted_generated_file_is_missing(self):
+        self.init("claude")
+        (self.root / ".claude/commands/sdd-idea.md").unlink()
+        self.assertIn("missing: .claude/commands/sdd-idea.md", self.init("--check", check=False).stdout)
+
+    def test_removed_command_is_reported_then_cleaned(self):
+        self.init("claude")
+        (self.root / ".agents/commands/sdd-idea.md").unlink()
+        self.assertIn("leftover", self.init("--check", check=False).stdout)
+        self.init("claude")
+        self.assertFalse((self.root / ".claude/commands/sdd-idea.md").exists())
+        self.assertEqual(self.init("--check", check=False).returncode, 0)
+
+    def test_a_named_tool_never_generated_counts_as_missing(self):
+        result = self.init("--check", "cursor", check=False)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("missing", result.stdout)
+
+
+class RealRepoCommands(unittest.TestCase):
+    """The shipped commands must be loadable and carry what every generator needs."""
+
+    def test_every_shipped_command_has_a_description(self):
+        sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parents[1] / "agentic"))
+        import init_tools
+        loaded = init_tools.load_commands()
+        self.assertGreaterEqual(len(loaded), 12)
+        for name, meta, body in loaded:
+            self.assertTrue(meta.get("description"), name)
+            self.assertTrue(body.strip(), name)
+
+
+if __name__ == "__main__":
+    unittest.main()

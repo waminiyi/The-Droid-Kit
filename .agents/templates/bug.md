@@ -1,35 +1,34 @@
-# <ID> — Bug : <titre>
+---
+slug: <slug>
+severity: major        # blocker | major | minor
+verdict: to-assess     # to-assess | confirmed | not-a-bug | missing-info  (/sdd-bug-fix needs confirmed)
+fix_scope: []          # files the fix may touch, e.g. [app/src/A.kt]; sub-tasks are limited to them
+resolution: pending    # pending | resolved | not-resolved  (set by /sdd-bug-test, read by ./ag ticket done)
+---
+# <ID> — Bug: <title>
 
-- Slug : <slug>
-- Sévérité : bloquant | majeur | mineur
-- Verdict : à évaluer
+> Bug flow: /sdd-bug-assess (read-only: Report → Fix plan, sets verdict and fix_scope) → /sdd-bug-fix → /sdd-bug-test (sets resolution).
 
-> Flux bug : /sdd-bug-assess (lecture seule : sections Rapport → Plan) → /sdd-bug-fix (Correctif) → /sdd-bug-test (Vérification).
-> Verdict possibles : à évaluer · bug confirmé · pas un bug · infos manquantes. /sdd-bug-fix exige « bug confirmé ».
+## Report
+<the report text, verbatim>
 
-## Rapport
-<le texte du rapport, tel quel>
-
-## Symptôme
-<ce qui est observé, où, version>
+## Symptom
+<what is observed, where, which version>
 
 ## Reproduction
-<étapes rejouables : commande, test ou manipulation ; Attendu : … · Obtenu : …>
+<replayable steps: command, test or manipulation; Expected: … · Actual: …>
 
-## Analyse
-<chemins de code suspects (fichier:ligne), cause racine, hypothèses écartées>
+## Analysis
+<suspect code paths (file:line), root cause, hypotheses ruled out>
 
-## Périmètre du correctif
-<fichiers que le correctif a le droit de toucher, un par ligne en `code` ; les sous-tâches y sont limitées>
+## Fix plan
+<regression test (lowest possible layer), minimal change, other occurrences of the pattern, risks>
 
-## Plan de correction
-<test de non-régression (couche la plus basse possible), changement minimal, autres occurrences du motif, risques>
+## Fix
+<filled by /sdd-bug-fix: the change, the test added, scope extensions and why>
 
-## Correctif
-<rempli par /sdd-bug-fix : changement, test ajouté, extensions de périmètre et pourquoi>
+## Verification
+<filled by /sdd-bug-test: reproduction replayed and the results>
 
-## Vérification
-<rempli par /sdd-bug-test : reproduction rejouée, résultats ; dernière ligne `Verdict : résolu` ou `Verdict : non résolu`>
-
-## Leçon
-<une ligne pour la section Pitfalls de project.md si généralisable>
+## Lesson
+<one line for the Pitfalls section of project.md if it generalizes>

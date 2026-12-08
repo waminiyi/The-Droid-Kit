@@ -2,7 +2,7 @@
 
 Vocabulary
   Ticket    = what we deliver: a feature (F-012) or a bug (B-007). Owns spec, plan, review.
-  Sous-tâche (task) = how we implement it, derived from the plan: F-012.3. Executed by an agent in one session.
+  Sub-task (task) = how we implement it, derived from the plan: F-012.3. Executed by an agent in one session.
 """
 from __future__ import annotations
 
@@ -18,6 +18,8 @@ from typing import Any, Iterator
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "agentic"))
 from common import ROOT, changed_files, config, dump_yaml, rel, slugify  # noqa: E402
+sys.path.insert(0, str(Path(__file__).parent))
+import ids  # noqa: E402
 
 import yaml  # noqa: E402
 
@@ -175,21 +177,25 @@ def _check_slug_free(slug: str, exclude: str | None = None) -> None:
 
 @contextmanager
 def locked() -> Iterator[None]:
-    """Portable lock around read-modify-write (several agents may run in parallel)."""
-    directory = tickets_dir()
-    directory.mkdir(parents=True, exist_ok=True)
-    lock = directory / ".lock"
-    deadline = time.time() + 15
+    """Lock around read-modify-write, shared by every worktree of the clone (several agents may run in parallel).
+
+    The lock file holds the owner's pid: it is stolen only when that process is gone (or the file is very old).
+    """
+    tickets_dir().mkdir(parents=True, exist_ok=True)
+    lock = ids.lock_path()
+    lock.parent.mkdir(parents=True, exist_ok=True)
+    deadline = time.time() + float((config().get("tickets") or {}).get("lock_timeout", 20))
     while True:
         try:
             fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            os.write(fd, str(os.getpid()).encode())
             os.close(fd)
             break
         except FileExistsError:
-            if time.time() - lock.stat().st_mtime > 30:  # stale lock from a crashed process
+            if ids.lock_is_stale(lock):
                 lock.unlink(missing_ok=True)
             elif time.time() > deadline:
-                raise TicketError("tickets are locked by another process (tickets/.lock)")
+                raise TicketError(f"tickets are locked by another process ({lock})")
             time.sleep(0.1)
     try:
         yield
@@ -260,10 +266,12 @@ def create_ticket(kind: str, title: str, priority: str = "P2", labels: list[str]
     _check_choice("priority", priority, PRIORITIES)
     prefix = TICKET_TYPES[kind]
     with locked():
-        numbers = [parse_id(t.id)[1] for t in load_all() if t.id.startswith(prefix)]
-        tid = ticket_id(prefix, max(numbers, default=0) + 1)
         slug = slugify(slug or title)
         _check_slug_free(slug)
+        try:
+            tid, note = ids.allocate(prefix, slug)
+        except ids.IdError as error:
+            raise TicketError(str(error)) from None
         folder = tickets_dir() / f"{tid}-{slug}"
         folder.mkdir(parents=True)
         if kind == "bug":
@@ -274,11 +282,11 @@ def create_ticket(kind: str, title: str, priority: str = "P2", labels: list[str]
             status = "idea" if docs == ["idea"] else "spec"
         for doc in docs:
             text = (TEMPLATES / f"{doc}.md").read_text(encoding="utf-8")
-            text = text.replace("<ID>", tid).replace("<titre>", title).replace("<slug>", slug)
+            text = text.replace("<ID>", tid).replace("<title>", title).replace("<slug>", slug)
             (folder / f"{doc}.md").write_text(text, encoding="utf-8")
         ticket = Ticket({
             "id": tid, "type": kind, "title": title, "slug": slug, "status": status, "priority": priority,
-            "labels": labels or [], "created": now(), "log": [log_line("created")],
+            "labels": labels or [], "created": now(), "log": [log_line("created" + (f" ({note})" if note else ""))],
         }, folder)
         ticket.save()
     return ticket
@@ -669,3 +677,39 @@ def task_line(task: dict, index: dict[str, tuple[Ticket, dict]]) -> str:
     waiting = [d for d in task.get("depends_on", []) if d not in index or index[d][1].get("status") != "done"]
     extra = f"  ⏳{','.join(waiting)}" if waiting else ""
     return f"  {task['id']:<9} {task.get('status', 'todo'):<11} {task.get('size', '-')}  {task['title']}{extra}"
+
+
+# ------------------------------------------------------------------ export and audit
+
+def export_data(include_closed: bool = True) -> list[dict[str, Any]]:
+    """Stable, tool-neutral view of every ticket with its sub-tasks (feed it to an issue tracker importer)."""
+    out = []
+    for ticket in load_all():
+        if not include_closed and ticket.status() in ("done", "rejected"):
+            continue
+        done, total = ticket.progress()
+        out.append({
+            "id": ticket.id, "type": ticket.data.get("type"), "title": ticket.data.get("title"), "slug": ticket.slug,
+            "status": ticket.status(), "priority": ticket.data.get("priority"), "labels": ticket.data.get("labels", []),
+            "assignee": ticket.data.get("assignee"), "created": ticket.data.get("created"), "updated": ticket.data.get("updated"),
+            "folder": rel(ticket.folder), "docs": sorted(p.name for p in ticket.folder.glob("*.md")),
+            "progress": {"done": done, "total": total},
+            "subtasks": [{k: task.get(k) for k in ("id", "title", "status", "size", "files", "ds", "spec", "depends_on",
+                                                    "acceptance", "assignee") if task.get(k) not in (None, [], "")}
+                         for task in ticket.tasks],
+        })
+    return out
+
+
+def forced_entries() -> list[dict[str, str]]:
+    """Every bypassed gate recorded in ticket logs: owner id, timestamp, agent, reason."""
+    pattern = re.compile(r"^(?P<when>\S+) \[(?P<who>[^\]]*)\] FORCED (?P<what>.*)$")
+    entries = []
+    for ticket in load_all():
+        for owner, lines in [(ticket.id, ticket.data.get("log", []) or [])] + [(t["id"], t.get("log", []) or []) for t in ticket.tasks]:
+            for line in lines:
+                match = pattern.match(str(line))
+                if match:
+                    entries.append({"id": owner, "ticket": ticket.id, "when": match["when"], "agent": match["who"],
+                                    "what": match["what"]})
+    return entries
