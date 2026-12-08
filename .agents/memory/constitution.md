@@ -36,6 +36,7 @@ Every plan and review must check compliance article by article (cite as `C-<n>`)
 ## C-6 Quality gates
 - `./ag check verify` green before a sub-task is `done`. detekt and lint baselines must not grow.
 - Never suppress a detekt or lint finding without a one-line justification comment.
+- Generated files (files from `./ag init`) are never edited by hand.
 
 ## C-7 Cost discipline (agents)
 - Follow the context budget in `AGENTS.md`. Prefer targeted queries over broad reads.

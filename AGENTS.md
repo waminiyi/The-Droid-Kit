@@ -39,6 +39,16 @@ A **sub-task** is how we implement it, derived from the plan: `F-012.3`, stored 
 | Overview | `./ag ticket list` · `./ag ticket show F-012` · `./ag board` |
 | Checks | `./ag check fast` (detekt + lint) · `./ag check verify` (+ unit tests, before "done") · `./ag check full` (CI) |
 
+## Workflow (spec-driven)
+
+Feature: `/sdd-idea → /sdd-specify → /sdd-clarify → /sdd-plan → /sdd-tasks → /sdd-analyze → /sdd-implement → /sdd-review`.
+Bug: `/sdd-bug-assess "<report>" slug=login-crash` (read-only, fills `bug.md`) → `/sdd-bug-fix <ID>` (test first, only the files of the assessed scope) → `/sdd-bug-test <ID>` (re-runs the original reproduction).
+
+Every step is gated: each command starts with `./ag gate <step> <ID>` and stops if a previous step is missing. `./ag task add/start`, `./ag ticket set status=…` and `./ag ticket done` enforce the same gates.
+Memory: `/sdd-remember`. Each command lives in `.agents/commands/`; if your tool has no slash commands and the user writes `/sdd-plan …`, read `.agents/commands/sdd-plan.md` and follow it.
+
+Ticket status: `idea → spec → plan → dev → review → done` (`dev`/`review` are computed from sub-tasks; `rejected` for NO-GO).
+
 ## Stop and ask the human when
 
 - a requirement is ambiguous and the answer changes the design,
