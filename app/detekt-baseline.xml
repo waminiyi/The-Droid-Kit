@@ -1,0 +1,17 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>DsForbiddenComposable:MainActivity.kt$import androidx.compose.material3.Text</ID>
+    <ID>DsForbiddenComposable:Theme.kt$import androidx.compose.material3.MaterialTheme</ID>
+    <ID>DsNoHardcodedDimension:Type.kt$0.5.sp</ID>
+    <ID>DsNoHardcodedDimension:Type.kt$16.sp</ID>
+    <ID>DsNoHardcodedDimension:Type.kt$24.sp</ID>
+    <ID>DsNoRawColor:Color.kt$Color(0xFF625b71)</ID>
+    <ID>DsNoRawColor:Color.kt$Color(0xFF6650a4)</ID>
+    <ID>DsNoRawColor:Color.kt$Color(0xFF7D5260)</ID>
+    <ID>DsNoRawColor:Color.kt$Color(0xFFCCC2DC)</ID>
+    <ID>DsNoRawColor:Color.kt$Color(0xFFD0BCFF)</ID>
+    <ID>DsNoRawColor:Color.kt$Color(0xFFEFB8C8)</ID>
+  </CurrentIssues>
+</SmellBaseline>

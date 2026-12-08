@@ -19,6 +19,8 @@ UI rules are in constitution C-2. Before writing or changing UI code you MUST:
 1. declare them on the sub-task: `./ag task set F-012.3 ds=DsButton,DsTextField`;
 1. if nothing fits, stop: add a `:design-system` sub-task (or ask), never build the component inline.
 
+`./ag task done` and `./ag check verify` refuse a UI sub-task whose declared components are missing, unknown or unused; detekt rejects Material components, raw colors and dp/sp literals.
+
 ## Context budget (cost control)
 
 Read the least possible, in this order:

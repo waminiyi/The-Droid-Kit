@@ -14,22 +14,27 @@ design_system:
   sources: [design-system/src/main/kotlin]
   out_json: .agents/generated/design-system.json
   out_detekt: config/detekt/design-system.generated.yml
+  # Traceability: a sub-task touching UI files must declare (`ds:`) the Ds components it uses;
+  # `./ag task done` and `./ag check verify` check they exist in the catalog and appear in those files.
+  enforce_trace: true
+  ui_files: ['**/ui/**/*.kt', '**/*Screen.kt']
+  ui_exclude: ['design-system/**', '**/test/**', '**/androidTest/**', '**/*ViewModel.kt', '**/*UiState.kt']
 harness:
   gradle: ./gradlew
   gradle_args: [--console=plain, --continue, --build-cache, --configuration-cache, -q]
   max_findings: 30
   profiles:
     fast:
-      description: Static analysis (detekt, ktlint, Compose rules) + Android Lint on changed modules
+      description: Static analysis (detekt, ktlint, Compose and DS rules) + Android Lint on changed modules
       tasks: [detekt, lintDebug]
       scope: changed
     verify:
       description: fast + unit tests on changed modules (gate before a sub-task is done)
       tasks: [detekt, lintDebug, testDebugUnitTest]
       scope: changed
-      pre: [ds-check]
+      pre: [ds-check, ds-trace]
     full:
       description: CI parity on all modules
       tasks: [detekt, lintDebug, testDebugUnitTest, assembleDebug]
       scope: all
-      pre: [ds-check, tickets-validate]
+      pre: [ds-check, tickets-validate, ds-trace]

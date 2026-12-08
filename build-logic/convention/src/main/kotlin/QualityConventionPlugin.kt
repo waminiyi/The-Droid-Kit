@@ -13,7 +13,7 @@ import org.gradle.kotlin.dsl.withType
 
 /**
  * Applies the quality harness to a module: detekt + ktlint (detekt-formatting) + Compose rules
- * and Android Lint on Android modules, with machine-readable reports parsed by `./ag check`.
+ * + design-system rules, and Android Lint on Android modules, with machine-readable reports parsed by `./ag check`.
  */
 class QualityConventionPlugin : Plugin<Project> {
 
@@ -27,6 +27,7 @@ class QualityConventionPlugin : Plugin<Project> {
             config.setFrom(
                 rootProject.files(
                     "config/detekt/detekt.yml",
+                    "config/detekt/design-system.generated.yml",
                 ),
             )
             baseline = file("detekt-baseline.xml")
@@ -37,6 +38,9 @@ class QualityConventionPlugin : Plugin<Project> {
         dependencies {
             add("detektPlugins", libs.findLibrary("detekt-formatting").get())
             add("detektPlugins", libs.findLibrary("compose-rules-detekt").get())
+            if (path != ":detekt-rules") {
+                add("detektPlugins", project(":detekt-rules"))
+            }
         }
 
         pluginManager.withPlugin("com.android.application") {

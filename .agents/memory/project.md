@@ -22,6 +22,7 @@ Updated by `/sdd-remember` (human-reviewed).
 | `:core:model` | Pure Kotlin domain models |
 | `:core:data` | Repositories |
 | `:feature:<x>` | One feature: screen(s) + ViewModel |
+| `:detekt-rules` | Custom detekt rules (DS enforcement) |
 | `build-logic` | Gradle convention plugins |
 
 ## Conventions not enforced by tools
