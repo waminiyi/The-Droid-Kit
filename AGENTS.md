@@ -12,6 +12,12 @@ This file is the entry point for every coding agent. Keep it short: details live
 - Never delete or reject a ticket unless the human asks. Never use `--force` unless the human asks.
 - Done = `./ag check verify` is green + acceptance criteria met + sub-task status updated.
 
+## Design system: mandatory before any UI code
+
+UI rules are in constitution C-2. Before writing or changing UI code you MUST:
+1. call MCP `ds_search` for each UI element you need, then `ds_component` for each component you use (never guess parameters, never browse `design-system/src`);
+1. declare them on the sub-task: `./ag task set F-012.3 ds=DsButton,DsTextField`;
+1. if nothing fits, stop: add a `:design-system` sub-task (or ask), never build the component inline.
 
 ## Context budget (cost control)
 
@@ -38,6 +44,7 @@ A **sub-task** is how we implement it, derived from the plan: `F-012.3`, stored 
 | Step prerequisites | `./ag gate <specify\|clarify\|plan\|tasks\|analyze\|implement\|review\|bug-fix\|bug-test\|done> <ID>` |
 | Overview | `./ag ticket list` · `./ag ticket show F-012` · `./ag board` |
 | Checks | `./ag check fast` (detekt + lint) · `./ag check verify` (+ unit tests, before "done") · `./ag check full` (CI) |
+| Design-system catalog | `./ag ds` after any change in `:design-system` |
 
 ## Workflow (spec-driven)
 

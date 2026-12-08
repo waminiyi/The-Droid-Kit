@@ -25,3 +25,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "The Droid(Kit"
 include(":app")
+include(":design-system")

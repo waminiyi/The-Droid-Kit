@@ -1,0 +1,476 @@
+{
+ "version": 1,
+ "generated_by": "./ag ds",
+ "tokens": [
+  {
+   "category": "color",
+   "accessor": "DsTheme.colors",
+   "type": "DsColorScheme",
+   "doc": "Semantic colors. Read them with `DsTheme.colors.<name>`; never use raw colors in features.",
+   "file": "design-system/src/main/kotlin/com/sotopatrick/thedroidkit/ds/tokens/DsColors.kt",
+   "items": [
+    {
+     "name": "primary",
+     "type": "Color",
+     "doc": "Brand color: primary buttons, selected states, focused borders.",
+     "value": null,
+     "values": {
+      "light": "#2F5BEA",
+      "dark": "#AFC2FF"
+     }
+    },
+    {
+     "name": "onPrimary",
+     "type": "Color",
+     "doc": "Text and icons drawn on [primary].",
+     "value": null,
+     "values": {
+      "light": "#FFFFFF",
+      "dark": "#0C111D"
+     }
+    },
+    {
+     "name": "surface",
+     "type": "Color",
+     "doc": "Screen and card background.",
+     "value": null,
+     "values": {
+      "light": "#FFFFFF",
+      "dark": "#0C111D"
+     }
+    },
+    {
+     "name": "onSurface",
+     "type": "Color",
+     "doc": "Default text and icons on [surface].",
+     "value": null,
+     "values": {
+      "light": "#101828",
+      "dark": "#F6F7F9"
+     }
+    },
+    {
+     "name": "surfaceVariant",
+     "type": "Color",
+     "doc": "Secondary background: input fields, chips, grouped sections.",
+     "value": null,
+     "values": {
+      "light": "#F6F7F9",
+      "dark": "#101828"
+     }
+    },
+    {
+     "name": "onSurfaceVariant",
+     "type": "Color",
+     "doc": "Secondary text: hints, captions, metadata.",
+     "value": null,
+     "values": {
+      "light": "#667085",
+      "dark": "#E4E7EC"
+     }
+    },
+    {
+     "name": "outline",
+     "type": "Color",
+     "doc": "Borders and dividers.",
+     "value": null,
+     "values": {
+      "light": "#E4E7EC",
+      "dark": "#1D2939"
+     }
+    },
+    {
+     "name": "error",
+     "type": "Color",
+     "doc": "Errors: validation messages, destructive actions.",
+     "value": null,
+     "values": {
+      "light": "#D92D20",
+      "dark": "#FDA29B"
+     }
+    },
+    {
+     "name": "onError",
+     "type": "Color",
+     "doc": "Text and icons drawn on [error].",
+     "value": null,
+     "values": {
+      "light": "#FFFFFF",
+      "dark": "#0C111D"
+     }
+    },
+    {
+     "name": "success",
+     "type": "Color",
+     "doc": "Positive feedback: success messages, completed states.",
+     "value": null,
+     "values": {
+      "light": "#079455",
+      "dark": "#75E0A7"
+     }
+    }
+   ]
+  },
+  {
+   "category": "shape",
+   "accessor": "DsTheme.shapes",
+   "type": "DsShapes",
+   "doc": "Corner shapes. Read with `DsTheme.shapes.<name>`.",
+   "file": "design-system/src/main/kotlin/com/sotopatrick/thedroidkit/ds/tokens/DsDimensions.kt",
+   "items": [
+    {
+     "name": "small",
+     "type": "Shape",
+     "doc": "Chips, small badges, text fields.",
+     "value": "rounded 8.dp"
+    },
+    {
+     "name": "medium",
+     "type": "Shape",
+     "doc": "Buttons and cards.",
+     "value": "rounded 12.dp"
+    },
+    {
+     "name": "large",
+     "type": "Shape",
+     "doc": "Bottom sheets and dialogs.",
+     "value": "rounded 20.dp"
+    }
+   ]
+  },
+  {
+   "category": "size",
+   "accessor": "DsTheme.sizes",
+   "type": "DsSizes",
+   "doc": "Component sizes that must stay consistent across screens. Read with `DsTheme.sizes.<name>`.",
+   "file": "design-system/src/main/kotlin/com/sotopatrick/thedroidkit/ds/tokens/DsDimensions.kt",
+   "items": [
+    {
+     "name": "minTouchTarget",
+     "type": "Dp",
+     "doc": "Minimum touch target (accessibility).",
+     "value": "48.dp"
+    },
+    {
+     "name": "icon",
+     "type": "Dp",
+     "doc": "Standard icon size.",
+     "value": "24.dp"
+    },
+    {
+     "name": "border",
+     "type": "Dp",
+     "doc": "Hairline borders and dividers.",
+     "value": "1.dp"
+    }
+   ]
+  },
+  {
+   "category": "spacing",
+   "accessor": "DsTheme.spacing",
+   "type": "DsSpacing",
+   "doc": "Spacing scale (4-point grid). Read with `DsTheme.spacing.<name>` for paddings, gaps and offsets.",
+   "file": "design-system/src/main/kotlin/com/sotopatrick/thedroidkit/ds/tokens/DsDimensions.kt",
+   "items": [
+    {
+     "name": "xs",
+     "type": "Dp",
+     "doc": "Gap between an icon and its label.",
+     "value": "4.dp"
+    },
+    {
+     "name": "sm",
+     "type": "Dp",
+     "doc": "Gap between related elements (label and field, chips).",
+     "value": "8.dp"
+    },
+    {
+     "name": "md",
+     "type": "Dp",
+     "doc": "Default inner padding of cards and list items.",
+     "value": "16.dp"
+    },
+    {
+     "name": "lg",
+     "type": "Dp",
+     "doc": "Gap between sections; horizontal screen padding.",
+     "value": "24.dp"
+    },
+    {
+     "name": "xl",
+     "type": "Dp",
+     "doc": "Top/bottom screen margins, hero spacing.",
+     "value": "32.dp"
+    }
+   ]
+  },
+  {
+   "category": "typography",
+   "accessor": "DsTheme.typography",
+   "type": "DsTypography",
+   "doc": "Text styles. Read with `DsTheme.typography.<name>`, usually through `DsText(style = …)`.",
+   "file": "design-system/src/main/kotlin/com/sotopatrick/thedroidkit/ds/tokens/DsTypography.kt",
+   "items": [
+    {
+     "name": "title",
+     "type": "TextStyle",
+     "doc": "Screen titles. One per screen.",
+     "value": "fontSize = 24.sp, lineHeight = 32.sp, fontWeight = FontWeight.SemiBold"
+    },
+    {
+     "name": "heading",
+     "type": "TextStyle",
+     "doc": "Section headers inside a screen.",
+     "value": "fontSize = 18.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold"
+    },
+    {
+     "name": "body",
+     "type": "TextStyle",
+     "doc": "Default body text.",
+     "value": "fontSize = 16.sp, lineHeight = 24.sp"
+    },
+    {
+     "name": "label",
+     "type": "TextStyle",
+     "doc": "Labels of buttons, tabs and fields.",
+     "value": "fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium"
+    },
+    {
+     "name": "caption",
+     "type": "TextStyle",
+     "doc": "Captions, hints, metadata. Use with `DsTheme.colors.onSurfaceVariant`.",
+     "value": "fontSize = 12.sp, lineHeight = 16.sp"
+    }
+   ]
+  }
+ ],
+ "components": [
+  {
+   "name": "DsButton",
+   "category": "action",
+   "summary": "Action button with three emphasis levels.",
+   "description": null,
+   "signature": "DsButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, style: DsButtonStyle = DsButtonStyle.Primary, enabled: Boolean = true, loading: Boolean = false)",
+   "params": [
+    {
+     "name": "text",
+     "type": "String",
+     "default": null,
+     "required": true,
+     "doc": "Label, sentence case, ≤ 25 characters."
+    },
+    {
+     "name": "onClick",
+     "type": "() -> Unit",
+     "default": null,
+     "required": true,
+     "doc": "Called on tap; ignored while [loading] or disabled."
+    },
+    {
+     "name": "modifier",
+     "type": "Modifier",
+     "default": "Modifier",
+     "required": false,
+     "doc": "Layout modifier (width, padding from `DsTheme.spacing`)."
+    },
+    {
+     "name": "style",
+     "type": "DsButtonStyle",
+     "default": "DsButtonStyle.Primary",
+     "required": false,
+     "doc": "Emphasis level, see [DsButtonStyle]."
+    },
+    {
+     "name": "enabled",
+     "type": "Boolean",
+     "default": "true",
+     "required": false,
+     "doc": "False when the action is impossible (e.g. invalid form)."
+    },
+    {
+     "name": "loading",
+     "type": "Boolean",
+     "default": "false",
+     "required": false,
+     "doc": "Shows a progress indicator in place of the label."
+    }
+   ],
+   "usage": [
+    "One Primary for the main action of a screen; Secondary for alternatives; Tertiary for low-emphasis actions.",
+    "Set `loading = true` while the action runs instead of disabling the button."
+   ],
+   "avoid": [
+    "Two Primary buttons on the same screen.",
+    "Using it for navigation inside a paragraph of text."
+   ],
+   "replaces": [
+    "androidx.compose.material3.Button",
+    "androidx.compose.material3.OutlinedButton",
+    "androidx.compose.material3.TextButton",
+    "androidx.compose.material3.ElevatedButton",
+    "androidx.compose.material3.FilledTonalButton"
+   ],
+   "example": "DsTheme {\n    Column(verticalArrangement = Arrangement.spacedBy(DsTheme.spacing.sm)) {\n        DsButton(text = \"Continuer\", onClick = {})\n        DsButton(text = \"Annuler\", onClick = {}, style = DsButtonStyle.Tertiary)\n        DsButton(text = \"Envoyer\", onClick = {}, loading = true)\n    }\n}",
+   "file": "design-system/src/main/kotlin/com/sotopatrick/thedroidkit/ds/components/DsButton.kt"
+  },
+  {
+   "name": "DsTextField",
+   "category": "input",
+   "summary": "Single-line text input with label and error message.",
+   "description": null,
+   "signature": "DsTextField(value: String, onValueChange: (String) -> Unit, label: String, modifier: Modifier = Modifier, error: String? = null, enabled: Boolean = true, keyboardOptions: KeyboardOptions = KeyboardOptions.Default)",
+   "params": [
+    {
+     "name": "value",
+     "type": "String",
+     "default": null,
+     "required": true,
+     "doc": "Current text (state hoisted in the ViewModel's UiState)."
+    },
+    {
+     "name": "onValueChange",
+     "type": "(String) -> Unit",
+     "default": null,
+     "required": true,
+     "doc": "Called on each edit."
+    },
+    {
+     "name": "label",
+     "type": "String",
+     "default": null,
+     "required": true,
+     "doc": "Visible label, also read by screen readers."
+    },
+    {
+     "name": "modifier",
+     "type": "Modifier",
+     "default": "Modifier",
+     "required": false,
+     "doc": "Layout modifier."
+    },
+    {
+     "name": "error",
+     "type": "String?",
+     "default": "null",
+     "required": false,
+     "doc": "Error message; non-null switches the field to the error state."
+    },
+    {
+     "name": "enabled",
+     "type": "Boolean",
+     "default": "true",
+     "required": false,
+     "doc": "False to make the field read-only and dimmed."
+    },
+    {
+     "name": "keyboardOptions",
+     "type": "KeyboardOptions",
+     "default": "KeyboardOptions.Default",
+     "required": false,
+     "doc": "Keyboard type and IME action (e.g. `KeyboardType.Email`, `ImeAction.Next`)."
+    }
+   ],
+   "usage": [
+    "Forms. Show validation errors through [error] after the user leaves the field or submits."
+   ],
+   "avoid": [
+    "Using the placeholder as the only label (accessibility)."
+   ],
+   "replaces": [
+    "androidx.compose.material3.TextField",
+    "androidx.compose.material3.OutlinedTextField"
+   ],
+   "example": "DsTheme {\n    DsTextField(value = \"jane@\", onValueChange = {}, label = \"Email\", error = \"Adresse email invalide\")\n}",
+   "file": "design-system/src/main/kotlin/com/sotopatrick/thedroidkit/ds/components/DsTextField.kt"
+  },
+  {
+   "name": "DsText",
+   "category": "text",
+   "summary": "Text using design-system typography and colors.",
+   "description": null,
+   "signature": "DsText(text: String, modifier: Modifier = Modifier, style: TextStyle = DsTheme.typography.body, color: Color? = DsTheme.colors.onSurface, maxLines: Int = Int.MAX_VALUE)",
+   "params": [
+    {
+     "name": "text",
+     "type": "String",
+     "default": null,
+     "required": true,
+     "doc": "The string to display (from resources in features)."
+    },
+    {
+     "name": "modifier",
+     "type": "Modifier",
+     "default": "Modifier",
+     "required": false,
+     "doc": "Layout modifier."
+    },
+    {
+     "name": "style",
+     "type": "TextStyle",
+     "default": "DsTheme.typography.body",
+     "required": false,
+     "doc": "Typography token, `DsTheme.typography.body` by default."
+    },
+    {
+     "name": "color",
+     "type": "Color?",
+     "default": "DsTheme.colors.onSurface",
+     "required": false,
+     "doc": "A `DsTheme.colors` token; `null` inherits the container's content color (inside buttons)."
+    },
+    {
+     "name": "maxLines",
+     "type": "Int",
+     "default": "Int.MAX_VALUE",
+     "required": false,
+     "doc": "Truncates with an ellipsis beyond this number of lines."
+    }
+   ],
+   "usage": [
+    "All visible text. Pick the role with `style = DsTheme.typography.<role>`."
+   ],
+   "avoid": [
+    "Passing a raw `TextStyle(...)` or `fontSize`: add a typography token instead."
+   ],
+   "replaces": [
+    "androidx.compose.material3.Text"
+   ],
+   "example": "DsTheme {\n    Column(verticalArrangement = Arrangement.spacedBy(DsTheme.spacing.sm)) {\n        DsText(text = \"Mes commandes\", style = DsTheme.typography.title)\n        DsText(\n            text = \"Livrée le 12 mars\",\n            style = DsTheme.typography.caption,\n            color = DsTheme.colors.onSurfaceVariant,\n        )\n    }\n}",
+   "file": "design-system/src/main/kotlin/com/sotopatrick/thedroidkit/ds/components/DsText.kt"
+  },
+  {
+   "name": "DsTheme",
+   "category": "theme",
+   "summary": "Root theme. Wrap every screen (and every preview) in it.",
+   "description": "Root theme. Wrap every screen (and every preview) in it.\n\nMaterial 3 is configured underneath so that Material internals (ripples, selection, dialogs)\nmatch the design system, but features must never read `MaterialTheme` directly.",
+   "signature": "DsTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit)",
+   "params": [
+    {
+     "name": "darkTheme",
+     "type": "Boolean",
+     "default": "isSystemInDarkTheme()",
+     "required": false,
+     "doc": "Forces the dark variant; follows the system by default."
+    },
+    {
+     "name": "content",
+     "type": "@Composable () -> Unit",
+     "default": null,
+     "required": true,
+     "doc": "The UI."
+    }
+   ],
+   "usage": [
+    "Once at the root of the activity's `setContent`, and in each `@Preview`."
+   ],
+   "avoid": [
+    "Nesting several DsTheme to change one color: add a semantic token instead."
+   ],
+   "replaces": [
+    "androidx.compose.material3.MaterialTheme"
+   ],
+   "example": null,
+   "file": "design-system/src/main/kotlin/com/sotopatrick/thedroidkit/ds/theme/DsTheme.kt"
+  }
+ ]
+}

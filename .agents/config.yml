@@ -1,8 +1,19 @@
 # Single configuration file for the agentic tooling (./ag).
 
+# MCP servers written into each tool's config by `./ag init <tool>`. Paths relative to the repo root.
+mcp_servers:
+  design-system:
+    # uv provides PyYAML on machines where system python3 lacks it (same fallback as ./ag)
+    command: uv
+    args: [run, --quiet, --with, pyyaml, python3, tools/mcp/design_system_mcp.py]
 tickets:
   dir: tickets
   require_plan_approval: false   # true: /sdd-tasks needs `- Statut : approved` in plan.md (human gate)
+design_system:
+  # Kotlin sources scanned by ./ag ds
+  sources: [design-system/src/main/kotlin]
+  out_json: .agents/generated/design-system.json
+  out_detekt: config/detekt/design-system.generated.yml
 harness:
   gradle: ./gradlew
   gradle_args: [--console=plain, --continue, --build-cache, --configuration-cache, -q]
@@ -16,8 +27,9 @@ harness:
       description: fast + unit tests on changed modules (gate before a sub-task is done)
       tasks: [detekt, lintDebug, testDebugUnitTest]
       scope: changed
+      pre: [ds-check]
     full:
       description: CI parity on all modules
       tasks: [detekt, lintDebug, testDebugUnitTest, assembleDebug]
       scope: all
-      pre: [tickets-validate]
+      pre: [ds-check, tickets-validate]
