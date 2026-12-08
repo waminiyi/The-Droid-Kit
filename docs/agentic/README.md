@@ -99,6 +99,8 @@ The next number used to be "highest folder in this working tree, plus one", so t
 
 The claim is a tiny parentless commit on the empty tree with a random nonce: it never publishes local work, and two claimants never push the same object. `tickets.claim_remote` is `off`, `best-effort` (default: warn in the ticket log and continue locally when the remote is unreachable) or `required`. `./ag ticket claims` lists claims (including tickets nobody has pushed yet). CI still fails on a duplicate id, as the safety net.
 
+`./ag ticket serve` is a local web board (localhost only) where tickets can also be created with a form; it calls the same creation code as `./ag ticket new`, claim included.
+
 `./ag ticket export` prints every ticket as JSON or markdown for an issue-tracker importer. It is one-way on purpose: the kit does not post to external services. `./ag ticket audit` lists every `--force` ever used and whether a human approved it. Merge conflicts in a `ticket.yml` log are resolved by hand, then `./ag ticket validate`.
 
 ## Workflow and commands

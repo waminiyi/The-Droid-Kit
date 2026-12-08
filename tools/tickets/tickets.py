@@ -43,7 +43,7 @@ def _pairs(pairs: list[str]) -> dict[str, str]:
 
 def ticket_new(args) -> int:
     labels = [x.strip() for x in (args.labels or "").split(",") if x.strip()]
-    ticket = store.create_ticket(args.type, args.title, args.priority, labels, args.doc, args.slug)
+    ticket = store.create_ticket(args.type, args.title, args.priority, labels, args.doc, args.slug, args.description)
     files = ", ".join(sorted(p.name for p in ticket.folder.glob("*.md")))
     print(f"{ticket.id} created (slug: {ticket.slug}): {store.rel(ticket.folder)}/  ({files})")
     return 0
@@ -272,6 +272,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--labels", help="comma-separated")
     p.add_argument("--doc", action="append", choices=["idea", "spec"], help="feature only (default: spec)")
     p.add_argument("--slug", help="short kebab-case handle (default: from title), e.g. login-crash")
+    p.add_argument("--description", default="", help="text put in the ticket document (the bug report, the idea)")
     p.set_defaults(func=ticket_new)
     p = tk.add_parser("list", help="open tickets (--all for done/rejected)")
     p.add_argument("--all", action="store_true")

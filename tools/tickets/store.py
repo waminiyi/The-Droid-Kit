@@ -260,9 +260,12 @@ def _gates():
 # ------------------------------------------------------------------ tickets
 
 def create_ticket(kind: str, title: str, priority: str = "P2", labels: list[str] | None = None,
-                  docs: list[str] | None = None, slug: str | None = None) -> Ticket:
+                  docs: list[str] | None = None, slug: str | None = None, description: str = "") -> Ticket:
     if kind not in TICKET_TYPES:
         raise TicketError(f"type must be one of {list(TICKET_TYPES)}")
+    title, description = title.strip(), description.strip()
+    if not title:
+        raise TicketError("a ticket needs a title")
     _check_choice("priority", priority, PRIORITIES)
     prefix = TICKET_TYPES[kind]
     with locked():
@@ -283,6 +286,8 @@ def create_ticket(kind: str, title: str, priority: str = "P2", labels: list[str]
         for doc in docs:
             text = (TEMPLATES / f"{doc}.md").read_text(encoding="utf-8")
             text = text.replace("<ID>", tid).replace("<title>", title).replace("<slug>", slug)
+            if description:
+                text = _with_description(text, description)
             (folder / f"{doc}.md").write_text(text, encoding="utf-8")
         ticket = Ticket({
             "id": tid, "type": kind, "title": title, "slug": slug, "status": status, "priority": priority,
@@ -290,6 +295,17 @@ def create_ticket(kind: str, title: str, priority: str = "P2", labels: list[str]
         }, folder)
         ticket.save()
     return ticket
+
+
+def _with_description(text: str, description: str) -> str:
+    """Put the submitter's text in the new document: in the template's report placeholder when it has one (bug.md),
+    else right under the first heading. The body wording is free, so nothing here is read by a gate."""
+    report = re.search(r"^<the report text[^\n]*>$", text, re.M)
+    if report:
+        return text[:report.start()] + description + text[report.end():]
+    heading = re.search(r"^# [^\n]*\n", text, re.M)
+    at = heading.end() if heading else len(text)
+    return f"{text[:at]}\n{description}\n{text[at:]}"
 
 
 def update_ticket(raw_id: str, log: str | None = None, force: bool = False, **fields: Any) -> Ticket:

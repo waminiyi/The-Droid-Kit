@@ -5,7 +5,7 @@ The slug (lowercase kebab-case, unique) comes from the title or `--slug login-cr
 Change title/slug with `./ag ticket rename F-012 "New title" [--slug x]` (renames the folder).
 Its **sub-tasks** (how we implement it, derived from the plan) live in its `ticket.yml`: `F-012.1`, `F-012.2`…
 Edit through `./ag ticket …` / `./ag task …` (they validate values, keep the log and lock against parallel agents).
-Boards: `./ag board` (terminal) · `./ag ticket serve` (web, http://127.0.0.1:8765).
+Boards: `./ag board` (terminal) · `./ag ticket serve` (web, http://127.0.0.1:8765). The web board has a **+ New ticket** form (type, priority, title, description, optional "assess first"): it runs the same code as `./ag ticket new`, so ids are scanned and claimed the same way. It listens on localhost only and accepts writes only from its own page. CLI equivalent: `./ag ticket new bug "title" --description "report"`.
 
 ```
 F-012-connexion-par-email/        B-007-crash-panier-vide/
