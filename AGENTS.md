@@ -25,7 +25,7 @@ UI rules are in constitution C-2. Before writing or changing UI code you MUST:
 
 Read the least possible, in this order:
 
-1. **Code navigation**: `rg -n` with a precise pattern, then read files by line range. Never list or read whole directories "to get a feel".
+1. **Code navigation**: code-graph MCP tools if available (`codegraph_explore` first, then `codegraph_search` / `codegraph_callers` / `codegraph_impact`), else `rg -n` with a precise pattern. Read files by line range. Never list or read whole directories "to get a feel".
 1. **Work brief**: `./ag task show F-012.3 --context` prints the sub-task + only the referenced spec sections + the files to touch.
 1. **Builds**: always `./ag check <profile>`. Never run raw `./gradlew` (logs are huge; the harness prints one line per finding).
 1. Do not re-read a file you just edited. Do not paste big outputs back into the conversation.

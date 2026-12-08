@@ -6,6 +6,8 @@ mcp_servers:
     # uv provides PyYAML on machines where system python3 lacks it (same fallback as ./ag)
     command: uv
     args: [run, --quiet, --with, pyyaml, python3, tools/mcp/design_system_mcp.py]
+  # Code graph (token saver): installed and wired by its own installer, not here:
+  #   npm i -g @colbymchenry/codegraph && codegraph install && codegraph init -i
 tickets:
   dir: tickets
   require_plan_approval: false   # true: /sdd-tasks needs `- Statut : approved` in plan.md (human gate)
