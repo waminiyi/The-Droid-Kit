@@ -29,12 +29,12 @@ Every plan and review must check compliance article by article (cite as `C-<n>`)
 - Tests are named `given_when_then` or backtick sentences; one behavior per test.
 
 ## C-5 Dependencies & scope
-- No new library, module, or pattern without an ADR (`./ag adr new "title"`).
+- No new library, module, or pattern without an ADR (`./ag adr new "title"`). Ticket-local choices go in the "Décisions" section of its `plan.md`.
 - Implement only what the spec asks. No speculative abstractions ("we might need").
 - Public API changes must be listed in the plan.
 
 ## C-6 Quality gates
-- `./ag check verify` green before work is declared done. detekt and lint baselines must not grow.
+- `./ag check verify` green before a sub-task is `done`. detekt and lint baselines must not grow.
 - Never suppress a detekt or lint finding without a one-line justification comment.
 
 ## C-7 Cost discipline (agents)

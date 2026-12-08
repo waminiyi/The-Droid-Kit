@@ -1,5 +1,8 @@
 # Single configuration file for the agentic tooling (./ag).
 
+tickets:
+  dir: tickets
+  require_plan_approval: false   # true: /sdd-tasks needs `- Statut : approved` in plan.md (human gate)
 harness:
   gradle: ./gradlew
   gradle_args: [--console=plain, --continue, --build-cache, --configuration-cache, -q]
@@ -17,3 +20,4 @@ harness:
       description: CI parity on all modules
       tasks: [detekt, lintDebug, testDebugUnitTest, assembleDebug]
       scope: all
+      pre: [tickets-validate]

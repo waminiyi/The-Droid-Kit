@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tickets · board</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #fff; --ink: #1b1f24; --muted: #667085; --line: #e4e7ec;
+    --accent: #3b5bdb; --warn: #b54708; --warn-bg: #fffaeb; --ok: #067647; --bug: #b42318;
+    --p0: #b42318; --p1: #c4320a; --p2: #475467; --p3: #98a2b3;
+    font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0f1115; --panel: #171a21; --ink: #e6e8eb; --muted: #98a2b3; --line: #262b35;
+      --accent: #8ea2ff; --warn: #fdb022; --warn-bg: #2a2110; --ok: #47cd89; --bug: #f97066; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); }
+  header { display: flex; gap: 12px; align-items: center; padding: 12px 20px; border-bottom: 1px solid var(--line);
+    background: var(--panel); position: sticky; top: 0; z-index: 2; flex-wrap: wrap; }
+  header h1 { font-size: 15px; margin: 0 12px 0 0; }
+  select, input, button { font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line);
+    border-radius: 6px; padding: 4px 8px; }
+  button { cursor: pointer; background: none; }
+  input[type=search] { min-width: 220px; }
+  .stats { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .problems { margin: 12px 20px 0; padding: 8px 12px; border-radius: 8px; background: var(--warn-bg);
+    color: var(--warn); font-size: 13px; white-space: pre-line; }
+  main { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(220px, 1fr); gap: 14px;
+    padding: 16px 20px; overflow-x: auto; min-height: calc(100vh - 60px); }
+  .col h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted);
+    margin: 0 0 8px; display: flex; justify-content: space-between; }
+  .col.computed h2::after { content: "auto"; font-size: 10px; border: 1px solid var(--line); border-radius: 4px;
+    padding: 0 4px; margin-left: 6px; text-transform: none; letter-spacing: 0; }
+  .drop { min-height: 80%; border-radius: 10px; padding: 4px; transition: background .15s; }
+  .drop.over { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px;
+    margin-bottom: 8px; }
+  .card[draggable=true] { cursor: grab; }
+  .card:hover { border-color: var(--accent); }
+  .top { display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+  .title { margin: 4px 0 6px; font-weight: 500; cursor: pointer; }
+  .tag { border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; font-size: 11px; }
+  .type-bug { color: var(--bug); border-color: currentColor; }
+  .prio { font-weight: 700; }
+  .P0 { color: var(--p0); } .P1 { color: var(--p1); } .P2 { color: var(--p2); } .P3 { color: var(--p3); }
+  .id { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .bar { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; margin: 6px 0 2px; }
+  .bar > span { display: block; height: 100%; background: var(--ok); }
+  .subs { margin-top: 6px; border-top: 1px dashed var(--line); padding-top: 6px; }
+  .sub { display: grid; grid-template-columns: auto 1fr auto; gap: 6px; align-items: center; font-size: 12.5px; padding: 2px 0; }
+  .sub .t { cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sub .t:hover { color: var(--accent); }
+  .sub select { padding: 0 4px; font-size: 11.5px; }
+  .s-done .t { color: var(--muted); text-decoration: line-through; }
+  .s-blocked .t { color: var(--warn); }
+  .toggle { border: none; padding: 0 2px; color: var(--muted); font-size: 12px; }
+  aside { position: fixed; inset: 0 0 0 auto; width: min(640px, 100vw); background: var(--panel);
+    border-left: 1px solid var(--line); transform: translateX(100%); transition: transform .2s; z-index: 3;
+    display: flex; flex-direction: column; }
+  aside.open { transform: none; box-shadow: -12px 0 32px rgb(0 0 0 / .12); }
+  aside .head { display: flex; gap: 8px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+  aside .head button { margin-left: auto; }
+  aside pre { margin: 0; padding: 16px; overflow: auto; flex: 1; white-space: pre-wrap;
+    font: 12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .empty { color: var(--muted); font-size: 12px; padding: 8px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Tickets</h1>
+  <select id="type"><option value="">Features et bugs</option><option value="feature">Features</option><option value="bug">Bugs</option></select>
+  <input id="q" type="search" placeholder="Rechercher (id, titre, label, fichier)…">
+  <label><input id="hideClosed" type="checkbox" checked> masquer done / rejected</label>
+  <span class="stats" id="stats"></span>
+</header>
+<div id="problems" class="problems" hidden></div>
+<main id="board"></main>
+<aside id="panel">
+  <div class="head"><strong id="pTitle"></strong><button id="close">Fermer</button></div>
+  <pre id="pBody"></pre>
+</aside>
+<script>
+const $ = (id) => document.getElementById(id);
+let state = { tickets: [], ticket_statuses: [], manual_statuses: [], task_statuses: [] };
+const expanded = new Set(JSON.parse(sessionStorage.getItem("expanded") || "[]"));
+let busy = false;
+
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+async function load() {
+  if (busy) return;
+  try { state = await (await fetch("/api/board")).json(); render(); }
+  catch (e) { $("stats").textContent = "serveur injoignable"; }
+}
+
+function matches(t) {
+  const q = $("q").value.trim().toLowerCase();
+  if ($("type").value && t.type !== $("type").value) return false;
+  if (!q) return true;
+  const hay = [t.id, t.title, ...(t.labels || []), ...(t.subtasks || []).flatMap(s => [s.id, s.title, ...(s.files || [])])];
+  return hay.join(" ").toLowerCase().includes(q);
+}
+
+function render() {
+  const hidden = $("hideClosed").checked ? ["done", "rejected"] : [];
+  const statuses = state.ticket_statuses.filter(s => !hidden.includes(s));
+  const visible = state.tickets.filter(matches);
+  const open = state.tickets.filter(t => !["done", "rejected"].includes(t.status)).length;
+  $("stats").textContent = `${open} ouverts · ${state.tickets.length} au total`;
+  $("problems").hidden = !state.problems?.length;
+  $("problems").textContent = (state.problems || []).join("\n");
+  $("board").innerHTML = statuses.map(s => {
+    const cards = visible.filter(t => t.status === s)
+      .sort((a, b) => (a.priority || "P9").localeCompare(b.priority || "P9") || a.id.localeCompare(b.id));
+    const computed = !state.manual_statuses.includes(s);
+    return `<section class="col ${computed ? "computed" : ""}"><h2><span>${s}</span><span>${cards.length}</span></h2>
+      <div class="drop" data-status="${s}" data-computed="${computed}">${cards.map(card).join("") || '<div class="empty">—</div>'}</div></section>`;
+  }).join("");
+  bind();
+}
+
+function card(t) {
+  const [done, total] = t.progress;
+  const subs = t.subtasks || [];
+  const isOpen = expanded.has(t.id);
+  const drag = !subs.length || ["done", "rejected", "review"].includes(t.status);
+  return `<div class="card" data-id="${t.id}" draggable="${drag}">
+    <div class="top"><span class="id">${t.id}</span>
+      <span class="tag ${t.type === "bug" ? "type-bug" : ""}">${t.type}</span>
+      <span class="prio ${t.priority || ""}">${t.priority || ""}</span>
+      ${(t.labels || []).map(l => `<span class="tag">#${esc(l)}</span>`).join("")}</div>
+    <div class="title" data-open="${t.id}">${esc(t.title)}</div>
+    ${total ? `<div class="bar"><span style="width:${Math.round(100 * done / total)}%"></span></div>
+      <div class="top"><button class="toggle" data-toggle="${t.id}">${isOpen ? "▾" : "▸"} ${done}/${total} sous-tâches</button></div>` : ""}
+    ${total && isOpen ? `<div class="subs">${subs.map(sub).join("")}</div>` : ""}
+  </div>`;
+}
+
+function sub(s) {
+  const options = state.task_statuses.map(x => `<option ${x === s.status ? "selected" : ""}>${x}</option>`).join("");
+  return `<div class="sub s-${s.status}"><span class="id">${s.id.split(".").pop()}</span>
+    <span class="t" data-task="${s.id}" title="${esc(s.title)}">${esc(s.title)}</span>
+    <select data-task-status="${s.id}">${options}</select></div>`;
+}
+
+function bind() {
+  document.querySelectorAll("[data-toggle]").forEach(b => b.onclick = () => {
+    const id = b.dataset.toggle;
+    expanded.has(id) ? expanded.delete(id) : expanded.add(id);
+    sessionStorage.setItem("expanded", JSON.stringify([...expanded]));
+    render();
+  });
+  document.querySelectorAll("[data-open]").forEach(el => el.onclick = () => openTicket(el.dataset.open));
+  document.querySelectorAll("[data-task]").forEach(el => el.onclick = () => openTask(el.dataset.task));
+  document.querySelectorAll("[data-task-status]").forEach(sel => sel.onchange = () =>
+    patch(`/api/tasks/${sel.dataset.taskStatus}`, { status: sel.value }));
+  document.querySelectorAll(".card[draggable=true]").forEach(el => {
+    el.addEventListener("dragstart", e => { busy = true; e.dataTransfer.setData("text/plain", el.dataset.id); });
+    el.addEventListener("dragend", () => { busy = false; });
+  });
+  document.querySelectorAll(".drop").forEach(zone => {
+    zone.addEventListener("dragover", e => { if (zone.dataset.computed === "false") { e.preventDefault(); zone.classList.add("over"); } });
+    zone.addEventListener("dragleave", () => zone.classList.remove("over"));
+    zone.addEventListener("drop", async e => {
+      e.preventDefault(); zone.classList.remove("over"); busy = false;
+      await patch(`/api/tickets/${e.dataTransfer.getData("text/plain")}`, { status: zone.dataset.status });
+    });
+  });
+}
+
+async function patch(url, body) {
+  const res = await fetch(url, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  if (!res.ok) alert((await res.json()).error);
+  await load();
+}
+
+function openTicket(id) {
+  const t = state.tickets.find(x => x.id === id);
+  const lines = [`# ${t.id} — ${t.title}`, `${t.type} · ${t.status} · ${t.priority || ""} · ${t.folder}/`, ""];
+  (t.subtasks || []).forEach(s => lines.push(`- ${s.id} [${s.status}] ${s.title}`));
+  if (t.log?.length) lines.push("", "## Log", ...t.log.map(l => "- " + l));
+  show(id, lines.join("\n"));
+}
+
+async function openTask(id) {
+  const { context, error } = await (await fetch(`/api/tasks/${id}/context`)).json();
+  show(id, context || error);
+}
+
+function show(title, body) { $("pTitle").textContent = title; $("pBody").textContent = body; $("panel").classList.add("open"); }
+
+$("close").onclick = () => $("panel").classList.remove("open");
+document.addEventListener("keydown", e => { if (e.key === "Escape") $("panel").classList.remove("open"); });
+["type", "q", "hideClosed"].forEach(id => $(id).addEventListener("input", render));
+load();
+setInterval(load, 4000);
+</script>
+</body>
+</html>

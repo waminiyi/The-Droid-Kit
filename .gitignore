@@ -18,3 +18,6 @@ local.properties
 build/agentic/
 build/
 __pycache__/
+
+# local tickets
+tickets/.lock

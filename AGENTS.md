@@ -9,7 +9,8 @@ This file is the entry point for every coding agent. Keep it short: details live
 - Project facts, glossary and known pitfalls: `.agents/memory/project.md`.
 - Write code, identifiers, KDoc and commit messages in English. Write specs, plans and reviews in French.
 - Never add a dependency, module or architectural pattern without an ADR (`./ag adr new "title"`).
-- Done = `./ag check verify` is green and the requested behavior is verified.
+- Never delete or reject a ticket unless the human asks. Never use `--force` unless the human asks.
+- Done = `./ag check verify` is green + acceptance criteria met + sub-task status updated.
 
 
 ## Context budget (cost control)
@@ -17,12 +18,27 @@ This file is the entry point for every coding agent. Keep it short: details live
 Read the least possible, in this order:
 
 1. **Code navigation**: `rg -n` with a precise pattern, then read files by line range. Never list or read whole directories "to get a feel".
+1. **Work brief**: `./ag task show F-012.3 --context` prints the sub-task + only the referenced spec sections + the files to touch.
 1. **Builds**: always `./ag check <profile>`. Never run raw `./gradlew` (logs are huge; the harness prints one line per finding).
 1. Do not re-read a file you just edited. Do not paste big outputs back into the conversation.
 
-## Commands
+## Tickets and sub-tasks
 
-- Checks: `./ag check fast` (detekt + lint) · `./ag check verify` (+ unit tests, before "done") · `./ag check full` (CI)
+A **ticket** is what we deliver: feature `F-012` or bug `B-007`, in `tickets/<ID>-<slug>/` (`ticket.yml`, `spec.md` or `bug.md`, `plan.md`, `review.md`). Commands accept the id or the slug (`login-crash`).
+A **sub-task** is how we implement it, derived from the plan: `F-012.3`, stored in the ticket's `ticket.yml`. Edit through `./ag`, never by hand.
+
+| Need | Command |
+|---|---|
+| Next sub-task to do | `./ag task next [--ticket F-012] --context` |
+| Start / finish / block | `./ag task start F-012.3` · `./ag task done F-012.3` · `./ag task block F-012.3 "reason"` |
+| Log progress | `./ag task log F-012.3 "message"` |
+| Add a sub-task | `./ag task add F-012 "title" --files a.kt,b.kt --spec FR-001,US1 --ds DsButton --accept "…" --deps 1` |
+| Update | `./ag task set F-012.3 key=value` · `./ag ticket set F-012 priority=P1` |
+| New ticket | `./ag ticket new feature "title"` · `./ag ticket new bug "title" --slug login-crash` · rename: `./ag ticket rename F-012 "title"` |
+| Step prerequisites | `./ag gate <specify\|clarify\|plan\|tasks\|analyze\|implement\|review\|bug-fix\|bug-test\|done> <ID>` |
+| Overview | `./ag ticket list` · `./ag ticket show F-012` · `./ag board` |
+| Checks | `./ag check fast` (detekt + lint) · `./ag check verify` (+ unit tests, before "done") · `./ag check full` (CI) |
+
 ## Stop and ask the human when
 
 - a requirement is ambiguous and the answer changes the design,
