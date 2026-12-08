@@ -17,10 +17,12 @@ ag                            CLI unique : ticket · task · board · check · d
 tickets/F-012-slug/           ticket.yml (ticket + sous-tâches) · idea · spec · plan · review   |  B-007-slug/ : ticket.yml · bug.md
 tools/
   tickets/                    store · CLI · board web
-  harness/check.py            Gradle sur les modules modifiés → une ligne par problème
+  harness/                    check.py (Gradle sur les modules modifiés + dépendants → une ligne par problème) · scope.py · guard.py
+  hooks/pre-commit            exécute ./ag guard --staged (./ag hooks install)
+  tests/                      tests de l’outillage (./ag selftest) · fixtures · golden
   design_system/              extracteur Compose → JSON + config detekt
   mcp/design_system_mcp.py    serveur MCP : ds_search · ds_component · ds_tokens
-  agentic/                    init_tools.py (./ag init) · adr.py · common.py
+  agentic/                    init_tools.py (./ag init) · adr.py · doctor.py (./ag doctor, hooks) · common.py
 design-system/                module Compose annoté (exemple : 3 composants + tokens)
 detekt-rules/                 3 règles detekt d'enforcement du design system (+ tests)
 build-logic/                  convention plugin `agentic.quality` (detekt, ktlint, compose-rules, lint)
@@ -144,3 +146,43 @@ npm i -g @colbymchenry/codegraph && codegraph install && codegraph init -i
 ## Versions
 
 detekt 1.23.8 (dernière stable) + compose-rules 0.4.x. detekt 2.0 est en alpha ; la migration passera par les coordonnées `dev.detekt:*` et compose-rules 0.5.x. Les règles du kit n'utilisent que le PSI : migration mécanique.
+
+
+## Garde-fous (anti-contournement)
+
+Les portes (`./ag gate`, `--force` journalisé) guident l'agent ; elles ne l'empêchent pas d'éditer `ticket.yml` à la main ou de
+lancer `git commit --no-verify`. Trois couches ferment ces portes :
+
+| Couche | Où | Ce qu'elle attrape |
+|---|---|---|
+| Hook `pre-commit` | `tools/hooks/pre-commit` → `./ag guard --staged` (activé par `./ag hooks install`) | croissance d'un baseline, statut modifié à la main, `--force` non approuvé |
+| CI | `.github/workflows/agentic-quality.yml` → `./ag guard --ci`, `./ag selftest`, `./ag check full` | tout ce qui précède, y compris `--no-verify` (la CI compare avec la base de la PR) |
+| `CODEOWNERS` | `.github/CODEOWNERS` (à renseigner) | une PR qui réécrit les règles (`tools/`, `.agents/`, `config/`) ne fusionne pas sans un humain |
+
+Contrôles de `./ag guard` : **baselines** (`detekt-baseline.xml`, `lint-baseline.xml` ne gagnent jamais d'entrée, C-6) ·
+**forced** (aucune nouvelle ligne `FORCED` dans un journal de ticket sans approbation) · **tickets** (tout changement de
+statut porte la ligne de journal `status=…` que seul le CLI écrit ; un ticket `done` passe sa porte `done` ; `ticket validate` propre).
+
+Exceptions : uniquement dans `.agents/approvals.yml` (`baseline_growth`, `forced`), édité **par un humain**. Un agent n'y touche jamais.
+Limite assumée : un agent déterminé peut réécrire le guard lui-même ; seule la revue obligatoire (`CODEOWNERS` + protection de
+branche) le couvre, d'où la nécessité de renseigner `.github/CODEOWNERS`.
+
+## Portée de `./ag check` (fichiers modifiés)
+
+Base de comparaison, dans l'ordre : `AG_BASE` → merge-base avec `origin/main` (ou `main`) si la branche a divergé → dernier commit
+vert (`build/agentic/last-green`, écrit par un `verify`/`full` réussi) quand on est déjà sur la branche de base → **inconnue**, et
+alors tous les modules sont vérifiés. Un commit déjà fait n'est donc plus jamais pris pour « aucun changement ».
+Modules vérifiés = modules modifiés **+ ceux qui en dépendent** (graphe lu dans les `build.gradle*` : `project(":x")` et `projects.x`).
+`harness.global_modules` (`:detekt-rules`) force la vérification de tout. `./ag check <profil> --dry-run` affiche la commande.
+
+## Mise en route et diagnostic
+
+```bash
+./scripts/bootstrap.sh [claude|cursor|copilot|gemini]   # clone neuf : hooks, ./ag init, catalogue, CodeGraph, rapport
+./ag doctor                                              # ok / WARN / FAIL par vérification
+./ag selftest                                            # tests de l'outillage (unittest, sans dépendance)
+```
+
+`./ag selftest` couvre la résolution de la base, le graphe de modules, les portes de tickets, le guard (dont le hook réel) et
+un test *golden* de l'extracteur design-system (`tools/tests/golden/`, à régénérer avec `UPDATE_GOLDEN=1 ./ag selftest` après un
+changement voulu). Un ticket complet de bout en bout est fourni dans `docs/agentic/example-ticket/`.

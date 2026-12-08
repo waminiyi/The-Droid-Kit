@@ -1,0 +1,9 @@
+# Human approvals for the anti-bypass guard (./ag guard, run by the pre-commit hook and CI).
+# Only a human edits this file; protect it with CODEOWNERS. An agent must never add entries here.
+#
+# baseline_growth:
+#   - {path: app/detekt-baseline.xml, reason: "legacy screen migrated in F-020"}
+# forced:
+#   - {id: F-012.3, reason: "plan approved verbally, document in plan.md next"}
+baseline_growth: []
+forced: []

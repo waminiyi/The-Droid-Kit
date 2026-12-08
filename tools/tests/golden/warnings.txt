@@ -1,0 +1,5 @@
+tools/tests/fixtures/ds/Components.kt:61: public composable FxLeaked lacks @DsComponent
+tools/tests/fixtures/ds/Components.kt:66: public composable FxGenericLeaked lacks @DsComponent
+tools/tests/fixtures/ds/Components.kt: FxBadge has no KDoc summary
+tools/tests/fixtures/ds/Components.kt: FxBadge(count) has no @param doc
+tools/tests/fixtures/ds/Tokens.kt: token FxSpacing.undocumented has no KDoc

@@ -1,0 +1,49 @@
+id: F-001
+type: feature
+title: Email login form
+slug: example-login-form
+status: done
+priority: P2
+created: 2026-12-08T16:13+01:00
+updated: 2026-12-08T16:13+01:00
+subtasks:
+- id: F-001.1
+  title: 'LoginValidator: pure validation rules'
+  status: done
+  files:
+  - feature/login/src/main/kotlin/LoginValidator.kt
+  spec:
+  - FR-001
+  acceptance:
+  - invalid email and empty password are rejected; unit tests green
+  assignee: claude
+  log:
+  - 2026-12-08T16:13+01:00 [claude] created
+  - 2026-12-08T16:13+01:00 [claude] status=in_progress, assignee=claude
+  - 2026-12-08T16:13+01:00 [claude] validator + 6 unit tests written test-first
+  - 2026-12-08T16:13+01:00 [claude] status=done
+- id: F-001.2
+  title: LoginScreen and LoginViewModel
+  status: done
+  depends_on:
+  - F-001.1
+  files:
+  - feature/login/src/main/kotlin/ui/LoginScreen.kt
+  - feature/login/src/main/kotlin/LoginViewModel.kt
+  ds:
+  - DsTextField
+  - DsButton
+  spec:
+  - FR-002
+  - FR-003
+  acceptance:
+  - loading, input error, network error and denied states are rendered
+  assignee: claude
+  log:
+  - 2026-12-08T16:13+01:00 [claude] created
+  - 2026-12-08T16:13+01:00 [claude] status=in_progress, assignee=claude
+  - 2026-12-08T16:13+01:00 [claude] screen built from DsTextField and DsButton only
+  - 2026-12-08T16:13+01:00 [claude] status=done
+log:
+- 2026-12-08T16:13+01:00 [claude] created
+- 2026-12-08T16:13+01:00 [claude] status=done

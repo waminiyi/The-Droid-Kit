@@ -8,6 +8,11 @@
 #   ./ag ds [--check]    regenerate the design-system catalog (MCP) + detekt config
 #   ./ag init <claude|cursor|copilot|gemini>...   generate slash commands + MCP config for your tool
 #   ./ag adr new "title" project-wide architecture decision record
+#   ./ag guard [--staged|--ci]   anti-bypass checks (baselines never grow, no hand-edited gates); pre-commit + CI
+#   ./ag hooks install   enable the pre-commit guard (git core.hooksPath)
+#   ./ag doctor          check this machine/clone: tools, hooks, generated files, catalog, tickets
+#   ./ag selftest        unit + integration tests of the tooling itself
+#   ./ag bootstrap [tool] one-shot setup of a fresh clone (hooks, init, catalog, CodeGraph, doctor)
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT"
@@ -37,6 +42,11 @@ case "$cmd" in
   ds)        need tools/design_system/extract.py; py tools/design_system/extract.py "$@" ;;
   init)      need tools/agentic/init_tools.py; py tools/agentic/init_tools.py "$@" ;;
   adr)       need tools/agentic/adr.py; py tools/agentic/adr.py "$@" ;;
-  help|-h|--help) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//' ;;
+  guard)     need tools/harness/guard.py; py tools/harness/guard.py "$@" ;;
+  hooks)     need tools/agentic/doctor.py; py tools/agentic/doctor.py hooks "$@" ;;
+  doctor)    need tools/agentic/doctor.py; py tools/agentic/doctor.py doctor "$@" ;;
+  bootstrap) exec ./scripts/bootstrap.sh "$@" ;;
+  selftest)  need tools/tests/__init__.py; py -m unittest discover -s tools/tests -t . "$@" ;;
+  help|-h|--help) sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//' ;;
   *) echo "unknown command: $cmd (./ag help)" >&2; exit 2 ;;
 esac

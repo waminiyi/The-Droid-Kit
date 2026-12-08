@@ -266,3 +266,53 @@ def function_body(text: str, name: str) -> str | None:
     lines = body.strip("\n").splitlines()
     indent = min((len(l) - len(l.lstrip()) for l in lines if l.strip()), default=0)
     return "\n".join(l[indent:] for l in lines).strip()
+
+
+def skip_angle(text: str, open_index: int) -> int:
+    """Index after the `>` closing the generic list opened at `open_index` (`<T : Comparable<T>>`, `<T : () -> Unit>`)."""
+    depth = 0
+    i = open_index
+    while i < len(text):
+        char = text[i]
+        if char == "<":
+            depth += 1
+        elif char == ">" and text[i - 1] != "-":  # `->` is a function arrow, not a closing bracket
+            depth -= 1
+            if depth == 0:
+                return i + 1
+        i += 1
+    raise ValueError("unbalanced generic parameter list")
+
+
+def find_function(text: str, start: int) -> tuple[str, int] | None:
+    """First `fun [<T>] [Receiver.]name(` at or after `start`: (name, index of its opening parenthesis)."""
+    match = re.compile(r"\bfun\s*").search(text, start)
+    if not match:
+        return None
+    i = match.end()
+    if text[i:i + 1] == "<":
+        i = skip_angle(text, i)
+    declaration = re.compile(r"\s*((?:[\w.]|<[^()]*?>\.)*?(\w+))\s*\(").match(text, i)
+    if not declaration:
+        return None
+    return declaration.group(2), declaration.end() - 1
+
+
+_ANNOTATION_AT_END = re.compile(r"(@[\w.]+)(?:\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))?\s*\Z")
+
+
+def annotations_before(text: str, index: int) -> list[str]:
+    """Names of the annotations stacked directly above `index` (`@DsComponent(...)` then `@Composable` -> both).
+
+    Stops at the first thing that is not an annotation (KDoc end, `}` of the previous declaration...), so an
+    annotation of a neighbouring function is never attributed to this one.
+    """
+    names: list[str] = []
+    position = index
+    while True:
+        head = text[max(0, position - 1500):position]
+        match = _ANNOTATION_AT_END.search(head)
+        if not match:
+            return names
+        names.append(match.group(1))
+        position -= len(head) - match.start()

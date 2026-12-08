@@ -1,0 +1,14 @@
+# The rules of the game must be reviewed by a human: an agent can edit these files in a PR, but cannot merge them alone.
+# Replace <owner> with your GitHub user or team (e.g. @my-org/android-leads), then enable
+# "Require review from Code Owners" in the branch protection rules of `main`.
+#
+# /.agents/                  <owner>
+# /AGENTS.md                 <owner>
+# /CLAUDE.md                 <owner>
+# /tools/                    <owner>
+# /config/                   <owner>
+# /detekt-rules/             <owner>
+# /build-logic/              <owner>
+# /.github/                  <owner>
+# **/detekt-baseline.xml     <owner>
+# **/lint-baseline.xml       <owner>

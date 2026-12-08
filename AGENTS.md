@@ -10,6 +10,7 @@ This file is the entry point for every coding agent. Keep it short: details live
 - Write code, identifiers, KDoc and commit messages in English. Write specs, plans and reviews in French.
 - Never add a dependency, module or architectural pattern without an ADR (`./ag adr new "title"`).
 - Never delete or reject a ticket unless the human asks. Never use `--force` unless the human asks.
+- Never edit `.agents/approvals.yml`, never `git commit --no-verify`, never add an entry to a `*-baseline.xml`: `./ag guard` (pre-commit + CI) rejects them. Fix the finding instead.
 - Done = `./ag check verify` is green + acceptance criteria met + sub-task status updated.
 
 ## Design system: mandatory before any UI code
@@ -47,6 +48,7 @@ A **sub-task** is how we implement it, derived from the plan: `F-012.3`, stored 
 | Overview | `./ag ticket list` · `./ag ticket show F-012` · `./ag board` |
 | Checks | `./ag check fast` (detekt + lint) · `./ag check verify` (+ unit tests, before "done") · `./ag check full` (CI) |
 | Design-system catalog | `./ag ds` after any change in `:design-system` |
+| Guard / health | `./ag guard` (baselines never grow, no hand-edited gates) · `./ag doctor` · `./ag selftest` (tooling tests) · `./ag bootstrap` (fresh clone) |
 
 ## Workflow (spec-driven)
 

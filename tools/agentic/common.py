@@ -68,20 +68,67 @@ def write_if_changed(path: Path, content: str, check: bool, drift: list[str]) ->
     path.write_text(content, encoding="utf-8")
 
 
-def git(*args: str) -> list[str]:
-    result = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True)
+def git(*args: str, root: Path | None = None) -> list[str]:
+    result = subprocess.run(["git", *args], cwd=root or ROOT, capture_output=True, text=True)
     return [line for line in result.stdout.splitlines() if line.strip()] if result.returncode == 0 else []
 
 
-def changed_files() -> list[str]:
-    """Files changed vs the merge-base with main (override with AG_BASE), plus untracked files."""
-    base = os.environ.get("AG_BASE")
-    if not base:
-        for candidate in ("origin/main", "main", "origin/master", "master"):
-            merge_base = git("merge-base", "HEAD", candidate)
-            if merge_base:
-                base = merge_base[0]
-                break
-    files = set(git("diff", "--name-only", base or "HEAD"))
-    files |= set(git("ls-files", "--others", "--exclude-standard"))
+BASE_CANDIDATES = ("origin/main", "main", "origin/master", "master")
+
+
+def last_green_file(root: Path | None = None) -> Path:
+    return (root or ROOT) / "build" / "agentic" / "last-green"
+
+
+def resolve_base(root: Path | None = None) -> tuple[str | None, str]:
+    """Commit to diff against, and why. `None` means "unknown": callers must then check everything.
+
+    1. AG_BASE (CI sets it to the PR base / previous push tip).
+    2. merge-base with main, when HEAD has diverged from it (feature branch, or main ahead of origin/main).
+    3. On the base tip itself, the last commit that went green (`build/agentic/last-green`, written by
+       `./ag check verify|full`). Without it, committed-but-unverified work would look like "no change".
+    """
+    override = os.environ.get("AG_BASE")
+    if override:
+        return override, "AG_BASE"
+    head = git("rev-parse", "HEAD", root=root)
+    if not head:
+        return None, "no git history"
+    for candidate in BASE_CANDIDATES:
+        merge_base = git("merge-base", "HEAD", candidate, root=root)
+        if merge_base and merge_base[0] != head[0]:
+            return merge_base[0], f"merge-base {candidate}"
+    marker = last_green_file(root)
+    if marker.is_file():
+        green = marker.read_text(encoding="utf-8").strip()
+        if green and subprocess.run(["git", "merge-base", "--is-ancestor", green, "HEAD"],
+                                    cwd=root or ROOT, capture_output=True).returncode == 0:
+            return green, "last green run"
+    return None, "no known base"
+
+
+def change_scope(root: Path | None = None) -> list[str] | None:
+    """Files changed since the base (committed, staged, unstaged, untracked), or None when the base is unknown."""
+    base, _ = resolve_base(root)
+    if base is None:
+        return None
+    files = set(git("diff", "--name-only", base, root=root))
+    files |= set(git("ls-files", "--others", "--exclude-standard", root=root))
     return sorted(files)
+
+
+def changed_files(root: Path | None = None) -> list[str]:
+    """Like `change_scope`, but an unknown base yields every tracked and untracked file (safe superset)."""
+    files = change_scope(root)
+    if files is not None:
+        return files
+    return sorted(set(git("ls-files", root=root)) | set(git("ls-files", "--others", "--exclude-standard", root=root)))
+
+
+def mark_green(root: Path | None = None) -> None:
+    """Remember HEAD as verified. Uncommitted edits on top of it are re-checked later: the base stays this commit."""
+    head = git("rev-parse", "HEAD", root=root)
+    if head:
+        marker = last_green_file(root)
+        marker.parent.mkdir(parents=True, exist_ok=True)
+        marker.write_text(head[0] + "\n", encoding="utf-8")

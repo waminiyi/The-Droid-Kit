@@ -22,7 +22,9 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "agentic"))
-from common import ROOT, changed_files, config, rel  # noqa: E402
+sys.path.insert(0, str(Path(__file__).parent))
+from common import ROOT, change_scope, config, mark_green, rel, resolve_base  # noqa: E402
+from scope import affected_modules, module_of as _module_of  # noqa: E402
 
 OUT_DIR = ROOT / "build" / "agentic"
 GLOBAL_PATHS = ("gradle/", "build-logic/", "config/", "settings.gradle", "build.gradle", "gradle.properties")
@@ -52,12 +54,7 @@ class Finding:
 # ------------------------------------------------------------------ modules
 
 def module_of(path: str) -> str | None:
-    current = (ROOT / path).parent
-    while current != ROOT and ROOT in current.parents:
-        if (current / "build.gradle.kts").exists() or (current / "build.gradle").exists():
-            return ":" + current.relative_to(ROOT).as_posix().replace("/", ":")
-        current = current.parent
-    return None
+    return _module_of(path, ROOT)
 
 
 def is_android(module: str) -> bool:
@@ -183,15 +180,22 @@ def main() -> int:
     profile = profiles[args.profile]
 
     modules: list[str] | None = None
+    why = ""
     if args.module:
         modules = args.module
     elif not args.all and profile.get("scope") == "changed":
-        files = changed_files()
-        if any(f.startswith(GLOBAL_PATHS) for f in files):
-            modules = None  # build config changed: check everything
+        files = change_scope()
+        if files is None:
+            why = "no known base (nothing verified yet): checking every module"
+        elif any(f.startswith(GLOBAL_PATHS) for f in files):
+            why = "build configuration changed: checking every module"
         else:
-            modules = sorted({m for f in files if (m := module_of(f))})
-            if not modules:
+            modules = affected_modules(files, ROOT, settings.get("global_modules", []))
+            base, base_reason = resolve_base()
+            why = f"changes since {base_reason} + dependent modules"
+            if modules is None:
+                why = "a global module changed: checking every module"
+            elif not modules:
                 pre = run_pre_steps(profile_pre_steps(profile))
                 print("check: no changed Gradle module" + (" — pre-checks failed:\n  " + "\n  ".join(pre) if pre else " (use --all)"))
                 return 1 if pre else 0
@@ -227,7 +231,7 @@ def main() -> int:
     unique = list({(f.tool, f.file, f.line, f.rule, f.message): f for f in findings}.values())
     ok = code == 0 and not pre_failures
     scope = "all modules" if modules is None else ", ".join(modules)
-    print(f"check {args.profile}: {'PASS' if ok else 'FAIL'} ({duration:.0f}s) — {scope}")
+    print(f"check {args.profile}: {'PASS' if ok else 'FAIL'} ({duration:.0f}s) — {scope}" + (f" [{why}]" if why else ""))
     for failure in pre_failures:
         print(f"  {failure}")
     for finding in unique[:args.max]:
@@ -239,6 +243,8 @@ def main() -> int:
     if code != 0 and not unique:
         print("  " + (build_failure_summary(log) or "gradle failed — see build/agentic/last-run.log").replace("\n", "\n  "))
 
+    if ok and args.profile in settings.get("green_profiles", ["verify", "full"]) and not args.module:
+        mark_green()  # next `changed` scope starts from this commit, even if it is on the base branch
     (OUT_DIR / "last-run.json").write_text(json.dumps({
         "profile": args.profile, "ok": ok, "exit_code": code, "duration_s": round(duration),
         "modules": modules, "command": command, "pre_failures": pre_failures,

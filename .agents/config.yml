@@ -25,6 +25,10 @@ harness:
   gradle: ./gradlew
   gradle_args: [--console=plain, --continue, --build-cache, --configuration-cache, -q]
   max_findings: 30
+  # Modules that affect every other module without a declared dependency (detekt plugin): touching one checks all.
+  global_modules: [":detekt-rules"]
+  # A green run of these profiles records HEAD as verified (build/agentic/last-green): the base of the next `changed` scope.
+  green_profiles: [verify, full]
   profiles:
     fast:
       description: Static analysis (detekt, ktlint, Compose and DS rules) + Android Lint on changed modules

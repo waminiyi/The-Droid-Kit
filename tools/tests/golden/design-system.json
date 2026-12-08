@@ -1,0 +1,194 @@
+{
+ "version": 1,
+ "generated_by": "./ag ds",
+ "tokens": [
+  {
+   "category": "color",
+   "accessor": "FxTheme.colors",
+   "type": "FxColors",
+   "doc": "Color roles. Read with `FxTheme.colors.<name>`.",
+   "file": "tools/tests/fixtures/ds/Tokens.kt",
+   "items": [
+    {
+     "name": "primary",
+     "type": "Color",
+     "doc": "Brand color, used for primary actions.",
+     "value": null,
+     "values": {
+      "light": "#6650A4",
+      "dark": "#D0BCFF"
+     }
+    },
+    {
+     "name": "onPrimary",
+     "type": "Color",
+     "doc": "Content drawn on top of [primary].",
+     "value": null,
+     "values": {
+      "light": "#FFFFFF",
+      "dark": "#381E72"
+     }
+    },
+    {
+     "name": "scrim",
+     "type": "Color",
+     "doc": "Translucent scrim.",
+     "value": null,
+     "values": {
+      "light": "#80000000",
+      "dark": "#80FFFFFF"
+     }
+    }
+   ]
+  },
+  {
+   "category": "spacing",
+   "accessor": "FxTheme.spacing",
+   "type": "FxSpacing",
+   "doc": "Spacing scale.",
+   "file": "tools/tests/fixtures/ds/Tokens.kt",
+   "items": [
+    {
+     "name": "sm",
+     "type": "",
+     "doc": "Small gap.",
+     "value": "8.dp"
+    },
+    {
+     "name": "md",
+     "type": "Dp",
+     "doc": "Medium gap.",
+     "value": "16.dp"
+    },
+    {
+     "name": "undocumented",
+     "type": "",
+     "doc": "",
+     "value": "32.dp"
+    }
+   ]
+  }
+ ],
+ "components": [
+  {
+   "name": "FxButton",
+   "category": "action",
+   "summary": "Primary action button.",
+   "description": "Primary action button.\n\nLonger description on a second paragraph, with a [link] and `code`.",
+   "signature": "FxButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier, style: Map<String, List<Int>> = emptyMap(), validator: (String, Int) -> Boolean = { text, _ -> text.isNotEmpty() }, greeting: String = \"a, b (c) }\")",
+   "params": [
+    {
+     "name": "label",
+     "type": "String",
+     "default": null,
+     "required": true,
+     "doc": "Text shown, for example \"Pay (now)\" with a parenthesis in a string."
+    },
+    {
+     "name": "onClick",
+     "type": "() -> Unit",
+     "default": null,
+     "required": true,
+     "doc": "Called on tap."
+    },
+    {
+     "name": "modifier",
+     "type": "Modifier",
+     "default": "Modifier",
+     "required": false,
+     "doc": "Layout modifier."
+    },
+    {
+     "name": "style",
+     "type": "Map<String, List<Int>>",
+     "default": "emptyMap()",
+     "required": false,
+     "doc": "Emphasis map: nested generics with commas."
+    },
+    {
+     "name": "validator",
+     "type": "(String, Int) -> Boolean",
+     "default": "{ text, _ -> text.isNotEmpty() }",
+     "required": false,
+     "doc": "Lambda default containing a comma."
+    },
+    {
+     "name": "greeting",
+     "type": "String",
+     "default": "\"a, b (c) }\"",
+     "required": false,
+     "doc": "String default with a comma and parentheses."
+    }
+   ],
+   "usage": [
+    "One per screen.",
+    "Use loading = true while the action runs."
+   ],
+   "avoid": [
+    "Nesting inside another button."
+   ],
+   "replaces": [
+    "androidx.compose.material3.Button",
+    "androidx.compose.material3.TextButton"
+   ],
+   "example": "FxButton(label = \"Pay\", onClick = {})",
+   "file": "tools/tests/fixtures/ds/Components.kt"
+  },
+  {
+   "name": "FxChipList",
+   "category": "display",
+   "summary": "Generic chip list.",
+   "description": null,
+   "signature": "FxChipList(items: List<T>, render: @Composable (T) -> Unit, modifier: Modifier = Modifier)",
+   "params": [
+    {
+     "name": "items",
+     "type": "List<T>",
+     "default": null,
+     "required": true,
+     "doc": "Items to render."
+    },
+    {
+     "name": "render",
+     "type": "@Composable (T) -> Unit",
+     "default": null,
+     "required": true,
+     "doc": "Renders one item."
+    },
+    {
+     "name": "modifier",
+     "type": "Modifier",
+     "default": "Modifier",
+     "required": false,
+     "doc": "Layout modifier."
+    }
+   ],
+   "usage": [],
+   "avoid": [],
+   "replaces": [],
+   "example": null,
+   "file": "tools/tests/fixtures/ds/Components.kt"
+  },
+  {
+   "name": "FxBadge",
+   "category": "feedback",
+   "summary": "",
+   "description": null,
+   "signature": "FxBadge(count: Int)",
+   "params": [
+    {
+     "name": "count",
+     "type": "Int",
+     "default": null,
+     "required": true,
+     "doc": ""
+    }
+   ],
+   "usage": [],
+   "avoid": [],
+   "replaces": [],
+   "example": null,
+   "file": "tools/tests/fixtures/ds/Components.kt"
+  }
+ ]
+}

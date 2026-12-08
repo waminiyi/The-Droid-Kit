@@ -21,7 +21,8 @@ sys.path.insert(0, str(Path(__file__).parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "agentic"))
 from common import ROOT, config, rel, write_if_changed  # noqa: E402
 from kotlin_scan import (  # noqa: E402
-    function_body, kdoc_before, matching, named_args, parse_kdoc, parse_params, string_literals, strip_comments,
+    annotations_before, find_function, function_body, kdoc_before, matching, named_args, parse_kdoc, parse_params, string_literals,
+    strip_comments,
 )
 
 COLOR_LITERAL = re.compile(r"^Color\(\s*0x([0-9A-Fa-f]{8})\s*\)$")
@@ -94,11 +95,12 @@ def scan_components(path: Path, text: str) -> list[dict]:
     components = []
     for match in re.finditer(r"@DsComponent\s*\(", text):
         args = named_args(text[match.end():matching(text, match.end() - 1)])
-        fun = re.compile(r"\bfun\s+(?:<[^>]*>\s*)?(\w+)\s*\(").search(text, match.end())
-        paren = fun.end() - 1
+        found = find_function(text, match.end())
+        if found is None:
+            raise ValueError(f"{rel(path)}: @DsComponent is not followed by a function")
+        name, paren = found
         params = parse_params(text[paren + 1:matching(text, paren)])
         doc = parse_kdoc(kdoc_before(text, match.start()))
-        name = fun.group(1)
         signature = f"{name}(" + ", ".join(
             f"{p.name}: {p.type}" + (f" = {p.default}" if p.default else "") for p in params
         ) + ")"
@@ -125,21 +127,25 @@ def scan_components(path: Path, text: str) -> list[dict]:
 def undocumented_composables(path: Path, text: str) -> list[str]:
     """Public @Composable functions without @DsComponent (previews and internal/private excluded)."""
     problems = []
-    for match in re.finditer(r"@Composable\s+((?:\w+\s+)*)fun\s+(\w+)\s*\(", text):
+    for match in re.finditer(r"@Composable\s+((?:\w+\s+)*)fun\s*(?:<[^()]*?>\s*)?(?:[\w.]+\.)?(\w+)\s*\(", text):
         modifiers, name = match.group(1), match.group(2)
         if re.search(r"\b(private|internal)\b", modifiers):
             continue
-        head = text[max(0, match.start() - 600):match.start()]
-        annotations = head[head.rfind("*/") + 2:] if "*/" in head else head[-200:]
+        annotations = annotations_before(text, match.start())
         if "@DsComponent" not in annotations and "@Preview" not in annotations:
             line = text[:match.start()].count("\n") + 1
             problems.append(f"{rel(path)}:{line}: public composable {name} lacks @DsComponent")
     return problems
 
 
-def build_catalog() -> tuple[dict, list[str]]:
+def source_files() -> list[Path]:
     settings = config().get("design_system", {})
-    files = sorted(p for src in settings.get("sources", []) for p in (ROOT / src).rglob("*.kt"))
+    return sorted(p for src in settings.get("sources", []) for p in (ROOT / src).rglob("*.kt"))
+
+
+def build_catalog(files: list[Path] | None = None) -> tuple[dict, list[str]]:
+    """Catalog + warnings from Kotlin files (default: the configured design-system sources)."""
+    files = sorted(files) if files is not None else source_files()
     texts = {p: p.read_text(encoding="utf-8") for p in files}
     constants: dict[str, str] = {}
     for text in texts.values():

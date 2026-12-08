@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Versioned git hook (enabled by `./ag hooks install`). Fails the commit when a gate or baseline was bypassed.
+# Bypassing it with `git commit --no-verify` is possible by design: CI runs the same guard (`./ag guard --ci`).
+cd "$(git rev-parse --show-toplevel)" || exit 1
+exec ./ag guard --staged
