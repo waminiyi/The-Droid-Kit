@@ -1,0 +1,30 @@
+# The Droid Kit
+
+A starter kit for running coding agents (Claude Code, Cursor, Copilot, Gemini…) on an **Android Jetpack Compose** app. 
+The aim is clean code that follows best practices and the design system, while keeping token use low.
+
+Inspired by spec-kit: every feature or bug goes through **spec → plan → sub-tasks → implementation → review**,
+and each one is tracked as a local ticket.
+
+## What's inside
+
+- **Short, stable memory**: `AGENTS.md` is the single entry point for every agent. Alongside it, a constitution holds the non-negotiable rules and `project.md` holds the project facts, glossary and pitfalls.
+- **Jira-style tickets, kept locally**: a ticket is a feature (`F-012`) or a bug (`B-007`) and owns its spec, plan and review. Its sub-tasks are numbered `F-012.3`. You can follow them in the terminal (`./ag board`) or on a web board (`./ag ticket serve`).
+- **Spec-driven commands**: `/sdd-idea`, `specify`, `clarify`, `plan`, `tasks`, `analyze`, `implement`, `review`, `bugfix` and `remember`. They are written once, then generated for each tool with `./ag init <tool>`.
+- **Compact quality harness**: `./ag check fast|verify|full` runs detekt, ktlint, Compose rules, Android Lint and unit tests on the modules that changed. It prints one line per finding instead of the Gradle logs.
+- **Mandatory design system**: the annotated Compose code is the source of truth. An MCP server exposes it to agents (`ds_search`, `ds_component`, `ds_tokens`). Custom detekt rules, plus a per-sub-task record of which design-system components it uses, enforce it.
+- **Token-efficient code navigation**: CodeGraph, instead of grep loops.
+
+## Quick look
+
+```bash
+./ag ticket new feature "Email login"   # → F-001, folder tickets/F-001-email-login/
+./ag task next --context                # compact brief for the next sub-task
+./ag check verify                       # required before ./ag task done
+./ag ds                                 # regenerate the design-system catalog
+./ag init claude                        # generate /sdd-* commands and MCP config for your tool
+```
+
+## Requirements
+
+Java 17, Python 3.10+ with PyYAML (or `uv`), and an Android Compose project that uses a Gradle version catalog.
