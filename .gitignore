@@ -13,3 +13,8 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# agentic harness output
+build/agentic/
+build/
+__pycache__/

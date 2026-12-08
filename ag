@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Single entry point for agents and humans. Short commands = fewer tokens.
+#   ./ag ticket ...      tickets F-012 / B-007   (./ag ticket --help)   alias: ./ag tasks
+#   ./ag task ...        sub-tasks F-012.3       (./ag task --help)
+#   ./ag board           terminal board          (./ag ticket serve = web board)
+#   ./ag gate <step> <ID> prerequisites of a workflow step (specify, plan, tasks, implement, bug-fix…)
+#   ./ag check <fast|verify|full> [--all] [--module :x]
+#   ./ag ds [--check]    regenerate the design-system catalog (MCP) + detekt config
+#   ./ag init <claude|cursor|copilot|gemini>...   generate slash commands + MCP config for your tool
+#   ./ag adr new "title" project-wide architecture decision record
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$ROOT"
+
+py() {
+  if python3 -c "import yaml" 2>/dev/null; then
+    python3 "$@"
+  elif command -v uv >/dev/null 2>&1; then
+    uv run --quiet --with pyyaml python3 "$@"
+  else
+    echo "PyYAML missing: pip install pyyaml (or install uv)" >&2
+    exit 2
+  fi
+}
+
+# Each tool arrives with a setup step; fail with a clear message if it is not installed yet.
+need() { [ -f "$1" ] || { echo "'./ag $cmd' is not installed yet ($1 missing: it comes with a later setup step)" >&2; exit 2; }; }
+
+cmd="${1:-help}"
+shift || true
+case "$cmd" in
+  ticket|tickets|tasks) need tools/tickets/tickets.py; py tools/tickets/tickets.py ticket "$@" ;;
+  task)      need tools/tickets/tickets.py; py tools/tickets/tickets.py task "$@" ;;
+  board)     need tools/tickets/tickets.py; py tools/tickets/tickets.py ticket board ;;
+  gate)      need tools/tickets/gates.py; py tools/tickets/tickets.py gate "$@" ;;
+  check|c)   need tools/harness/check.py; py tools/harness/check.py "$@" ;;
+  ds)        need tools/design_system/extract.py; py tools/design_system/extract.py "$@" ;;
+  init)      need tools/agentic/init_tools.py; py tools/agentic/init_tools.py "$@" ;;
+  adr)       need tools/agentic/adr.py; py tools/agentic/adr.py "$@" ;;
+  help|-h|--help) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//' ;;
+  *) echo "unknown command: $cmd (./ag help)" >&2; exit 2 ;;
+esac

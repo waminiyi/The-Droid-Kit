@@ -16,8 +16,8 @@ Every plan and review must check compliance article by article (cite as `C-<n>`)
 - Preview for every screen state: feed each screen's states (loading, empty, error, content…) through a `PreviewParameterProvider` passed with `@PreviewParameter`, one provider per `UiState`, instead of duplicating `@Preview` functions.
 
 ## C-3 Code clarity
-- Functions ≤ 40 lines, files ≤ 400 lines, cyclomatic complexity ≤ 10.
-- No `!!`. No `GlobalScope`. No swallowed exceptions. No TODO without a ticket id.
+> Size, complexity, `!!`, `GlobalScope`, swallowed exceptions, TODO format and formatting are enforced by detekt/ktlint and `./ag check`
+> (`config/detekt/detekt.yml`): not repeated here. Only what tools cannot check:
 - Names say intent; no abbreviations except well-known ones (`id`, `url`, `ui`).
 - Errors modeled explicitly (`Result`/sealed types) at layer boundaries.
 - KDoc on every public declaration of `:core:*`.
@@ -29,12 +29,13 @@ Every plan and review must check compliance article by article (cite as `C-<n>`)
 - Tests are named `given_when_then` or backtick sentences; one behavior per test.
 
 ## C-5 Dependencies & scope
-- No new library, module, or pattern without an ADR (`.agents/memory/decisions/`, template `.agents/templates/adr.md`).
+- No new library, module, or pattern without an ADR (`./ag adr new "title"`).
 - Implement only what the spec asks. No speculative abstractions ("we might need").
 - Public API changes must be listed in the plan.
 
 ## C-6 Quality gates
-- Build and unit tests green before work is declared done.
+- `./ag check verify` green before work is declared done. detekt and lint baselines must not grow.
+- Never suppress a detekt or lint finding without a one-line justification comment.
 
 ## C-7 Cost discipline (agents)
 - Follow the context budget in `AGENTS.md`. Prefer targeted queries over broad reads.

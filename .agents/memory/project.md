@@ -21,6 +21,7 @@ Updated by `/sdd-remember` (human-reviewed).
 | `:core:model` | Pure Kotlin domain models |
 | `:core:data` | Repositories |
 | `:feature:<x>` | One feature: screen(s) + ViewModel |
+| `build-logic` | Gradle convention plugins |
 
 ## Conventions not enforced by tools
 - ViewModel naming: `<Screen>ViewModel`, state `<Screen>UiState`, events `<Screen>Event`.
@@ -28,6 +29,7 @@ Updated by `/sdd-remember` (human-reviewed).
 - <add yours>
 
 ## Commands
+- Harness: `./ag check fast|verify|full` (profiles in `.agents/config.yml`)
 - Run app: `./gradlew :app:installDebug`
 
 ## Glossary

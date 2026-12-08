@@ -1,0 +1,19 @@
+# Single configuration file for the agentic tooling (./ag).
+
+harness:
+  gradle: ./gradlew
+  gradle_args: [--console=plain, --continue, --build-cache, --configuration-cache, -q]
+  max_findings: 30
+  profiles:
+    fast:
+      description: Static analysis (detekt, ktlint, Compose rules) + Android Lint on changed modules
+      tasks: [detekt, lintDebug]
+      scope: changed
+    verify:
+      description: fast + unit tests on changed modules (gate before a sub-task is done)
+      tasks: [detekt, lintDebug, testDebugUnitTest]
+      scope: changed
+    full:
+      description: CI parity on all modules
+      tasks: [detekt, lintDebug, testDebugUnitTest, assembleDebug]
+      scope: all

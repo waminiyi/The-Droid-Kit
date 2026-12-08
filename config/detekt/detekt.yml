@@ -1,0 +1,106 @@
+# detekt config — only overrides on top of the default config (buildUponDefaultConfig = true).
+# Code-clarity thresholds live HERE only (the constitution does not repeat them).
+
+config:
+  validation: true
+  # keys of third-party rule sets are not known by the validator
+  excludes: 'Compose.*,formatting.*'
+
+complexity:
+  LongMethod:
+    threshold: 40
+    ignoreAnnotated: ['Preview']
+  CyclomaticComplexMethod:
+    threshold: 10
+  LargeClass:
+    threshold: 400
+  LongParameterList:
+    functionThreshold: 6
+    constructorThreshold: 8
+    ignoreDefaultParameters: true
+    ignoreAnnotated: ['Composable']
+  TooManyFunctions:
+    thresholdInFiles: 20
+    thresholdInClasses: 15
+    ignorePrivate: true
+
+# Only rules that are OFF by default are enabled below (SwallowedException,
+# TooGenericExceptionCaught, InjectDispatcher, WildcardImport are already active in detekt 1.23 defaults).
+# `!!` is checked by tools/harness/no_bang.py: UnsafeCallOnNullableType needs type resolution, which `detekt` lacks.
+coroutines:
+  GlobalCoroutineUsage:
+    active: true
+
+naming:
+  FunctionNaming:
+    ignoreAnnotated: ['Composable']
+  TopLevelPropertyNaming:
+    constantPattern: '[A-Z][A-Za-z0-9]*'
+
+style:
+  MagicNumber:
+    ignorePropertyDeclaration: true
+    ignoreCompanionObjectPropertyDeclaration: true
+    ignoreAnnotated: ['Preview']
+    excludes: ['**/test/**', '**/androidTest/**', '**/design-system/**']
+  ForbiddenComment:
+    comments:
+      - value: 'FIXME'
+        reason: 'Create a ticket and reference it: TODO(F-012).'
+      - value: 'TODO'
+        reason: 'Reference a ticket: TODO(F-012) or TODO(B-007).'
+    allowedPatterns: 'TODO\([FB]-\d{3}(\.\d+)?\)'
+  UnusedPrivateMember:
+    ignoreAnnotated: ['Preview']
+  MaxLineLength:
+    active: false # line length is checked once, by ktlint (formatting > MaximumLineLength)
+
+formatting:
+  active: true
+  android: true
+  autoCorrect: true
+  MaximumLineLength:
+    maxLineLength: 120
+  FunctionNaming:
+    active: false # covered by naming>FunctionNaming (composables are PascalCase)
+
+Compose:
+  ComposableParamOrder:
+    active: true
+  CompositionLocalAllowlist:
+    active: true
+    allowedCompositionLocals: []
+    excludes: ['**/design-system/**']
+  ContentEmitterReturningValues:
+    active: true
+  Material2:
+    active: true
+  ModifierComposable:
+    active: true
+  ModifierMissing:
+    active: true
+  ModifierNaming:
+    active: true
+  ModifierNotUsedAtRoot:
+    active: true
+  ModifierReused:
+    active: true
+  ModifierWithoutDefault:
+    active: true
+  MultipleEmitters:
+    active: true
+  MutableParams:
+    active: true
+  MutableStateParam:
+    active: true
+  PreviewPublic:
+    active: true
+  RememberMissing:
+    active: true
+  UnstableCollections:
+    active: true
+  ViewModelForwarding:
+    active: true
+  ViewModelInjection:
+    active: true
+
