@@ -39,8 +39,10 @@ class DroidkitNewTest(TempDirTest):
         write(t, "app/lint-baseline.xml", '<issue file="$HOME/AndroidStudioProjects/TheDroidKit/gradle/libs.versions.toml"/>\n')
         write(t, "Readme.md", "# The Droid Kit\n")
         write(t, "cli/pyproject.toml", "[project]\nname = 'droidkit'\n")
+        write(t, "tools/tests/test_droidkit_cli.py", "# kit only\n")
         write(t, "tickets/README.md", "# Tickets\n")
         write(t, "tickets/F-001-x/ticket.yml", "id: F-001\n")
+        write(t, ".agents/memory/decisions/ADR-0001-add-design-system-module.md", "# kit only\n")
         write(t, ".agents/memory/decisions/ADR-0003-ship-a-global-droidkit-cli-to-scaffold.md", "# kit only\n")
         write(t, "app/src/main/res/raw/blob.bin", "")
         (t / "app/src/main/res/raw/blob.bin").write_bytes(b"\0com.sotopatrick.thedroidkit")
@@ -82,6 +84,7 @@ class DroidkitNewTest(TempDirTest):
     def test_given_kit_only_files_when_new_then_they_are_not_copied(self) -> None:
         self.run_cli("--name", "My App", "--package", "com.acme.myapp")
         self.assertFalse((self.dest / "cli").exists())
+        self.assertFalse((self.dest / "tools/tests/test_droidkit_cli.py").exists())
         self.assertFalse((self.dest / "tickets/F-001-x").exists())
         self.assertTrue((self.dest / "tickets/README.md").is_file())
         self.assertFalse((self.dest / ".agents/memory/decisions").exists())

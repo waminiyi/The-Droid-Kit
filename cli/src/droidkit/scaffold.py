@@ -21,8 +21,9 @@ KIT_PASCAL = "TheDroidKit"
 KIT_BASELINE_ROOT = "$HOME/AndroidStudioProjects/TheDroidKit/"
 LEFTOVER = re.compile(r"sotopatrick|thedroidkit|droid\(kit", re.I)
 
-# Template files that belong to the kit, not to a generated project.
-EXCLUDE = ("cli/*", "tickets/*", ".agents/memory/decisions/ADR-*droidkit-cli*")
+# Template files that belong to the kit, not to a generated project. ADRs record the kit's own decisions:
+# a new project starts with none (`./ag adr new` creates the folder).
+EXCLUDE = ("cli/*", "tools/tests/test_droidkit_cli.py", "tickets/*", ".agents/memory/decisions/*")
 KEEP = ("tickets/README.md",)
 
 KEYWORDS = {

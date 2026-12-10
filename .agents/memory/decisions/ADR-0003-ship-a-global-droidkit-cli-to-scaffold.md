@@ -19,4 +19,4 @@ Installed with `uv tool install "git+https://github.com/waminiyi/The-Droid-Kit#s
 ## Consequences
 - One more package to keep working: its tests run in `./ag selftest` (`tools/tests/test_droidkit_cli.py`).
 - Renaming relies on the kit's identifiers (`com.sotopatrick.thedroidkit`, `TheDroidKit`); renaming the kit itself means updating `cli/src/droidkit/scaffold.py`.
-- `cli/` is not copied into generated projects.
+- `cli/` and the kit's ADRs are not copied into generated projects: a new project starts with no ADR.
