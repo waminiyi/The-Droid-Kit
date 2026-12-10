@@ -192,6 +192,9 @@ def run(root: Path, staged: bool, ci: bool) -> tuple[list[str], list[str]]:
     new_ref = ":" if staged else None
     if staged:
         base, reason = "HEAD", "HEAD"
+        if not git("rev-parse", "--verify", "--quiet", "HEAD", root=root):
+            # The first commit of a repository (e.g. a project created by droidkit) is the starting point of every baseline.
+            return [], ["guard: first commit — nothing to compare with yet"]
     if base is None:
         if ci:
             return ["[guard] no base commit to compare with (set AG_BASE, fetch full history)"], []
