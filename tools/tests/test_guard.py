@@ -81,6 +81,14 @@ class Baselines(KitRepoTest):
         git(self.root, "add", "app/detekt-baseline.xml")
         self.assertEqual(self.guard("--staged").returncode, 1)
 
+    def test_staged_mode_accepts_the_baselines_of_a_first_commit(self):
+        shutil.rmtree(self.root / ".git")
+        git(self.root, "init", "-q", "-b", "main")
+        git(self.root, "add", "-A")
+        result = self.guard("--staged")
+        self.assertEqual(result.returncode, 0, self.out(result))
+        self.assertIn("first commit", self.out(result))
+
     @unittest.skipUnless(runnable(), "needs PyYAML or uv for ./ag")
     def test_pre_commit_hook_blocks_the_commit_and_no_verify_is_the_documented_escape(self):
         git(self.root, "config", "core.hooksPath", "tools/hooks")
