@@ -33,6 +33,7 @@ detekt-rules/                 custom detekt rules enforcing the design system (w
 build-logic/                  convention plugin `agentic.quality` (detekt, ktlint, Compose rules, lint)
 config/detekt/                detekt.yml + design-system.generated.yml (generated)
 scripts/bootstrap.sh          one-shot setup of a fresh clone
+cli/                          droidkit: creates a new project from this template (not copied into it)
 ```
 
 Committed: everything above, including `.agents/generated/` and `config/detekt/design-system.generated.yml` (CI checks they are current).

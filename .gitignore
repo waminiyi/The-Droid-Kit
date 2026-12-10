@@ -28,3 +28,6 @@ tickets/.lock
 
 # CodeGraph index (local)
 .codegraph/
+
+# droidkit packaging output
+*.egg-info/

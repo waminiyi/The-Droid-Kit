@@ -28,3 +28,15 @@ Inspired by spec-kit: every feature or bug goes through **spec → plan → sub-
 ## Requirements
 
 Java 17, Python 3.10+ with PyYAML (or `uv`), and an Android Compose project that uses a Gradle version catalog.
+
+## Create a project
+
+`droidkit` (in `cli/`) creates a new app from this template: every module (`:app`, `:design-system`, `:detekt-rules`, `build-logic`) and the agentic tooling, renamed to your package, then runs `scripts/bootstrap.sh` and `./ag check full`.
+
+```bash
+uv tool install "git+https://github.com/waminiyi/The-Droid-Kit#subdirectory=cli"
+droidkit new MyApp --name "My App" --package com.acme.myapp   # missing values are asked
+```
+
+Options: `--tool claude|cursor|copilot|gemini` (repeatable), `--template <git url or folder>`, `--ref <branch>`, `--no-bootstrap`, `--no-check`, `--yes`.
+New projects only: the target folder must be missing or empty. Adding the kit to an existing project is not automated.
