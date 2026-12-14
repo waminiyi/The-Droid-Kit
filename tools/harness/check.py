@@ -35,7 +35,6 @@ PRE_STEPS = {
     "tickets-validate": ["tools/tickets/tickets.py", "ticket", "validate"],
     "ds-trace": ["tools/tickets/tickets.py", "task", "trace"],
     "docs-check": ["tools/agentic/doccheck.py"],
-    "budget": ["tools/agentic/budget.py"],
 }
 
 

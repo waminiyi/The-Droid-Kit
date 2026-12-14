@@ -17,11 +17,9 @@ cp -R docs/agentic/example-ticket/F-001-example-login-form tickets/   # your own
 ## The sequence it follows
 
 ```text
-./ag ticket new feature "Email login form" --slug example-login-form
-(/sdd-specify)  spec.md with FR-001…           → ./ag gate plan F-001
-(/sdd-plan)     plan.md: approach, impacted modules
-(/sdd-tasks)    ./ag task add F-001 "…" --files … --spec FR-001 [--ds DsButton] [--deps 1] --accept "…"
-(/sdd-implement) ./ag task start F-001.1 … ./ag check verify … ./ag task done F-001.1
+(/sdd-specify)  analyze, clarify, create ticket and spec.md → ./ag gate plan F-001
+(/sdd-plan)     plan.md and ./ag task add F-001 "…" --files … --spec FR-001 [--ds DsButton] [--deps 1] --accept "…"
+(/sdd-implement) for each task: start, implement, verify, mark done and commit only that task
 (/sdd-review)   review.md with `verdict: approve` (front matter)
 ./ag ticket done F-001
 ```

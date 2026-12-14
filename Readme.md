@@ -8,7 +8,7 @@ Inspired by spec-kit: every feature or bug goes through **spec → plan → sub-
 
 - **Short, stable memory**: `AGENTS.md` is the single entry point for every agent. Alongside it, a constitution holds the non-negotiable rules and `project.md` holds the project facts, glossary and pitfalls.
 - **Jira-style tickets, kept locally**: a ticket is a feature (`F-012`) or a bug (`B-007`), with a unique slug (`login-crash`), and owns its spec, plan and review. Its sub-tasks are numbered `F-012.3`. You can follow them in the terminal (`./ag board`) or on a web board (`./ag ticket serve`).
-- **Spec-driven commands**: `/sdd-idea`, `specify`, `clarify`, `plan`, `tasks`, `analyze`, `implement`, `review` and `remember` for features; `/sdd-bug-assess`, `bug-fix` and `bug-test` for bugs. They are written once, then generated for each tool with `./ag init <tool>`.
+- **Spec-driven commands**: `/sdd-specify`, `/sdd-plan`, `/sdd-implement` and `/sdd-review` for features; `/sdd-bug-assess`, `/sdd-bug-fix` and `/sdd-bug-test` for bugs. `/sdd-remember` updates project memory. Commands are generated for each tool with `./ag init <tool>`.
 - **Gated steps**: an agent can't skip a step. `./ag gate <step> <ID>` checks the prerequisites, and the CLI itself refuses to add, start or close work when a previous step is missing.
 - **Compact quality harness**: `./ag check fast|verify|full` runs detekt, ktlint, Compose rules, Android Lint and unit tests on the modules that changed. It prints one line per finding instead of the Gradle logs.
 - **Mandatory design system**: the annotated Compose code is the source of truth. An MCP server exposes it to agents (`ds_search`, `ds_component`, `ds_tokens`). Custom detekt rules, plus a per-sub-task record of which design-system components it uses, enforce it.
@@ -17,7 +17,7 @@ Inspired by spec-kit: every feature or bug goes through **spec → plan → sub-
 ## Quick look
 
 ```bash
-./ag ticket new feature "Email login"   # → F-001, folder tickets/F-001-email-login/
+/sdd-specify Email login               # analyze and clarify, then create the ticket
 ./ag gate plan F-001                    # are the prerequisites of the plan step met?
 ./ag task next --context                # compact brief for the next sub-task
 ./ag check verify                       # required before ./ag task done

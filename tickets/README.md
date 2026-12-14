@@ -10,10 +10,10 @@ Boards: `./ag board` (terminal) · `./ag ticket serve` (web, http://127.0.0.1:87
 ```
 F-012-connexion-par-email/        B-007-crash-panier-vide/
 ├── ticket.yml                    ├── ticket.yml
-├── idea.md      /sdd-idea        └── bug.md   assessment, fix scope, fix, verification
+├── idea.md      legacy only      └── bug.md   assessment, fix scope, fix, verification
 │                                              (/sdd-bug-assess → /sdd-bug-fix → /sdd-bug-test)
-├── spec.md      /sdd-specify, /sdd-clarify
-├── plan.md      /sdd-plan  (+ sub-tasks: /sdd-tasks)
+├── spec.md      /sdd-specify (including clarification)
+├── plan.md      /sdd-plan (including sub-tasks)
 └── review.md    /sdd-review
 ```
 

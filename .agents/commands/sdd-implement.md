@@ -1,21 +1,34 @@
 ---
-description: "Implement one sub-task with tests, harness-verified"
+description: "Implement and commit each ready sub-task of a feature"
 argument-hint: "[F-012.3 | F-012]"
 tier: medium
 claude_model: sonnet
 ---
-Implement: $ARGUMENTS (a sub-task id; a ticket id = its next ready sub-task; empty = `./ag task next`).
+Implement: $ARGUMENTS. Select one feature ticket (an explicit sub-task selects
+its ticket; empty selects the next ready sub-task's ticket). Process its ready
+sub-tasks in dependency order until all are done or blocked.
 
-ONE sub-task, then stop and report (the human decides whether to continue):
-
-**Gate first:** `./ag gate implement <sub-task ID>` (`./ag task start` enforces it too). If BLOCKED, stop: report what is missing and the command that produces it. Never work around a gate.
-
-1. `./ag task show <ID> --context` (or `./ag task next --ticket <ticket> --context`): this is your whole brief. `./ag task start <ID>`.
-2. Read only the listed files (line ranges when large) and what the code graph says they directly depend on.
-3. UI files (if the design system is set up): call MCP `ds_component` for every component listed in `ds` before writing code; `ds_search` if you need another one, then add it: `./ag task set <ID> ds=…`. Never guess parameters, never inline a missing component.
-4. Write the tests first when behavior is specified (ViewModel, use case).
-5. Implement the minimum that meets the acceptance criteria. Follow the constitution; mirror neighboring code.
-6. `./ag check verify`. Fix findings. Max 3 attempts on the same issue, then `./ag task block <ID> "<why>"` and stop.
-7. Touched files outside the list? Say so and `./ag task log <ID> "extra files: …"`.
-8. `./ag task done <ID>` (it re-checks design-system traceability) only when checks are green and every criterion is met.
-9. Reply in ≤ 8 lines: files changed, tests added, harness result, follow-ups, next sub-task or `/sdd-review <ticket>`.
+For each sub-task:
+1. Read `./ag task show <ID> --context` and check `./ag gate implement <ID>`.
+   Before editing or staging, inspect the index and worktree: if anything is
+   pre-staged, or a required file (including ticket metadata) has pre-existing
+   changes, stop and ask. New uncommitted spec/plan/ticket files also require
+   an explicit decision before inclusion. Never include unrelated work. If a
+   previous run marked a task done but its changes were not committed, stop
+   and ask rather than repeat or skip it.
+2. `./ag task start <ID>`. Read only the listed files and direct dependencies.
+   For UI, call `ds_component` for each declared component and `ds_search` for
+   new needs; update the task's `ds` list. Never inline a missing component.
+3. Add behavior tests first when appropriate and implement the acceptance
+   criteria. If the required scope changes, stop and ask when required by
+   `AGENTS.md`; otherwise log extra files and verify they have no pre-existing
+   changes before touching them.
+4. Run `./ag check verify`. Fix findings; after three failures on the same
+   issue, block the task and stop. Mark it done only when all criteria and
+   checks pass: `./ag task done <ID>`.
+5. Stage only this task's implementation, tests and relevant ticket metadata;
+   inspect the staged diff and commit once without a `Co-authored-by` trailer
+   or bypassing hooks. If staging or commit fails, stop and report. Never
+   include changes belonging to another task or user.
+6. Select the next ready sub-task of the same ticket. If none are ready but
+   some remain, report the blocker; otherwise report `/sdd-review <ticket>`.

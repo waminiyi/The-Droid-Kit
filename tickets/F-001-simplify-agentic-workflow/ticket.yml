@@ -1,0 +1,62 @@
+id: F-001
+type: feature
+title: Simplify the agentic feature workflow
+slug: simplify-agentic-workflow
+status: plan
+priority: P2
+created: 2026-12-14T10:29+01:00
+updated: 2026-12-14T10:34+01:00
+subtasks:
+- id: F-001.1
+  title: Simplify and validate the feature workflow
+  status: done
+  files:
+  - .agents/commands/sdd-specify.md
+  - .agents/commands/sdd-plan.md
+  - .agents/commands/sdd-implement.md
+  - .agents/commands/sdd-review.md
+  - .agents/commands/sdd-idea.md
+  - .agents/commands/sdd-clarify.md
+  - .agents/commands/sdd-tasks.md
+  - .agents/commands/sdd-analyze.md
+  - .agents/config.yml
+  - tools/tickets/gates.py
+  - tools/harness/check.py
+  - tools/agentic/doctor.py
+  - tools/agentic/budget.py
+  - tools/tests/test_context.py
+  - tools/tests/test_init_tools.py
+  - tools/tests/test_gates.py
+  - tools/tests/test_harness.py
+  - tools/tests/test_doctor.py
+  - ag
+  - AGENTS.md
+  - Readme.md
+  - tickets/README.md
+  - docs/agentic/README.md
+  - docs/agentic/example-ticket/README.md
+  - cli/src/droidkit/cli.py
+  spec:
+  - FR-001
+  - FR-002
+  - FR-003
+  - FR-004
+  - FR-005
+  - FR-006
+  - FR-007
+  - FR-008
+  - NFR-001
+  - NFR-002
+  acceptance:
+  - Four feature stages work with existing feature and bug tickets
+  - Budget tooling is removed without weakening other quality checks
+  - Tooling tests, guard and verify pass
+  assignee: agent
+  log:
+  - 2026-12-14T10:29+01:00 [agent] created
+  - 2026-12-14T10:29+01:00 [agent] status=in_progress, assignee=agent
+  - 2026-12-14T10:33+01:00 [agent] files=.agents/commands/sdd-specify.md,.agents/commands/sdd-plan.md,.agents/commands/sdd-implement.md,.agents/commands/sdd-review.md,.agents/commands/sdd-idea.md,.agents/commands/sdd-clarify.md,.agents/commands/sdd-tasks.md,.agents/commands/sdd-analyze.md,.agents/config.yml,tools/tickets/gates.py,tools/harness/check.py,tools/agentic/doctor.py,tools/agentic/budget.py,tools/tests/test_context.py,tools/tests/test_init_tools.py,tools/tests/test_gates.py,tools/tests/test_harness.py,tools/tests/test_doctor.py,ag,AGENTS.md,Readme.md,tickets/README.md,docs/agentic/README.md,docs/agentic/example-ticket/README.md,cli/src/droidkit/cli.py
+  - 2026-12-14T10:34+01:00 [agent] status=done
+log:
+- 2026-12-14T10:29+01:00 [agent] created (id claimed on origin)
+- 2026-12-14T10:29+01:00 [agent] status=plan

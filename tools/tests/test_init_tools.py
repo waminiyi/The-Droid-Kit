@@ -96,15 +96,15 @@ class Drift(Generate):
 
     def test_deleted_generated_file_is_missing(self):
         self.init("claude")
-        (self.root / ".claude/commands/sdd-idea.md").unlink()
-        self.assertIn("missing: .claude/commands/sdd-idea.md", self.init("--check", check=False).stdout)
+        (self.root / ".claude/commands/sdd-review.md").unlink()
+        self.assertIn("missing: .claude/commands/sdd-review.md", self.init("--check", check=False).stdout)
 
     def test_removed_command_is_reported_then_cleaned(self):
         self.init("claude")
-        (self.root / ".agents/commands/sdd-idea.md").unlink()
+        (self.root / ".agents/commands/sdd-review.md").unlink()
         self.assertIn("leftover", self.init("--check", check=False).stdout)
         self.init("claude")
-        self.assertFalse((self.root / ".claude/commands/sdd-idea.md").exists())
+        self.assertFalse((self.root / ".claude/commands/sdd-review.md").exists())
         self.assertEqual(self.init("--check", check=False).returncode, 0)
 
     def test_a_named_tool_never_generated_counts_as_missing(self):
@@ -120,10 +120,26 @@ class RealRepoCommands(unittest.TestCase):
         sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parents[1] / "agentic"))
         import init_tools
         loaded = init_tools.load_commands()
-        self.assertGreaterEqual(len(loaded), 12)
+        self.assertEqual(
+            {name for name, _, _ in loaded},
+            {"sdd-specify", "sdd-plan", "sdd-implement", "sdd-review",
+             "sdd-bug-assess", "sdd-bug-fix", "sdd-bug-test", "sdd-remember"},
+        )
         for name, meta, body in loaded:
             self.assertTrue(meta.get("description"), name)
             self.assertTrue(body.strip(), name)
+
+    def test_feature_commands_include_the_integrated_safety_contract(self):
+        from pathlib import Path
+        commands = Path(__file__).resolve().parents[2] / ".agents" / "commands"
+        specify = (commands / "sdd-specify.md").read_text()
+        plan = (commands / "sdd-plan.md").read_text()
+        implement = (commands / "sdd-implement.md").read_text()
+        self.assertLess(specify.index("Ask design-changing questions"), specify.index("create the ticket"))
+        self.assertIn("reconcile rather than duplicate", plan)
+        for requirement in ("pre-staged", "pre-existing", "check verify", "task done",
+                            "commit once", "without a `Co-authored-by` trailer"):
+            self.assertIn(requirement, implement)
 
 
 if __name__ == "__main__":

@@ -3,7 +3,7 @@ description: "Review a ticket's changes against spec, constitution and design sy
 argument-hint: "[F-012 | F-012.3 | git range]"
 tier: large
 ---
-Review: $ARGUMENTS (default: working tree vs main).
+Review: $ARGUMENTS (ticket ID, sub-task ID or git range; resolve the ticket before running its gate). Include the ticket's committed sub-task changes, not just uncommitted work.
 
 **Gate first:** `./ag gate review <ID>`. If BLOCKED, stop: report what is missing and the command that produces it. Never work around a gate.
 

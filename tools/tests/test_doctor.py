@@ -38,6 +38,9 @@ class RepoIsHealthy(unittest.TestCase):
             self.assertIn(level, (doctor.OK, doctor.WARN, doctor.FAIL), check.__name__)
             self.assertTrue(re.search(r"\S", message))
 
+    def test_budget_is_not_a_doctor_check(self):
+        self.assertNotIn("check_budget", [check.__name__ for check in doctor.CHECKS])
+
 
 if __name__ == "__main__":
     unittest.main()

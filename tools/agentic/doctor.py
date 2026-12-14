@@ -146,14 +146,6 @@ def check_codeowners() -> tuple[str, str]:
         WARN, ".github/CODEOWNERS has no active rule: an agent can rewrite the guard and merge it. Fill in an owner")
 
 
-def check_budget() -> tuple[str, str]:
-    import budget
-    measured, rules = budget.measure(), budget.limits()
-    total = sum(f["tokens"] for f in measured["always_on"].values())
-    found = budget.problems(measured, rules)
-    return (OK, f"always-on context ~{total} tokens (budget {rules['always_on_tokens']})") if not found else (WARN, found[0])
-
-
 def check_docs() -> tuple[str, str]:
     import doccheck
     found = doccheck.run()
@@ -161,7 +153,7 @@ def check_docs() -> tuple[str, str]:
 
 
 CHECKS = [check_python, check_uv, check_java, check_gradle_wrapper, check_hooks, check_generated, check_catalog,
-          check_tickets, check_budget, check_docs, check_project_memory, check_baselines, check_codegraph, check_remote, check_ci, check_codeowners]
+          check_tickets, check_docs, check_project_memory, check_baselines, check_codegraph, check_remote, check_ci, check_codeowners]
 
 
 def doctor(as_json: bool) -> int:

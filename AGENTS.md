@@ -11,6 +11,7 @@ This file is the entry point for every coding agent. Keep it short: details live
 - Never add a dependency, module or architectural pattern without an ADR (`./ag adr new "title"`).
 - Never delete or reject a ticket unless the human asks. Never use `--force` unless the human asks.
 - Never edit `.agents/approvals.yml`, never `git commit --no-verify`, never add an entry to a `*-baseline.xml`: `./ag guard` (pre-commit + CI) rejects them. Fix the finding instead.
+- Never add a `Co-authored-by` trailer to commits.
 - Done = `./ag check verify` is green + acceptance criteria met + sub-task status updated.
 
 ## Design system: mandatory before any UI code
@@ -50,14 +51,14 @@ A **sub-task** is how we implement it, derived from the plan: `F-012.3`, stored 
 | Design-system catalog | `./ag ds` after any change in `:design-system` |
 | Find code, no code graph | `./ag find <Name> [--kind class\|fun\|val]` |
 | Ticket ids, sync, audit | `./ag ticket claims` (ids claimed on the remote) · `./ag ticket export [--format md]` · `./ag ticket audit` |
-| Guard / health | `./ag guard` (baselines never grow, no hand-edited gates) · `./ag doctor` · `./ag selftest` (tooling tests) · `./ag bootstrap` (fresh clone) · `./ag docs --check` · `./ag budget` · `./ag init --check` |
+| Guard / health | `./ag guard` (baselines never grow, no hand-edited gates) · `./ag doctor` · `./ag selftest` (tooling tests) · `./ag bootstrap` (fresh clone) · `./ag docs --check` · `./ag init --check` |
 
 ## Workflow (spec-driven)
 
-Feature: `/sdd-idea → /sdd-specify → /sdd-clarify → /sdd-plan → /sdd-tasks → /sdd-analyze → /sdd-implement → /sdd-review`.
+Feature: `/sdd-specify → /sdd-plan → /sdd-implement → /sdd-review`. Specify analyzes and clarifies before creating a new ticket; plan creates sub-tasks; implement validates and commits each sub-task separately.
 Bug: `/sdd-bug-assess "<report>" slug=login-crash` (read-only, fills `bug.md`) → `/sdd-bug-fix <ID>` (test first, only the files of the assessed scope) → `/sdd-bug-test <ID>` (re-runs the original reproduction).
 
-Every step is gated: each command starts with `./ag gate <step> <ID>` and stops if a previous step is missing. `./ag task add/start`, `./ag ticket set status=…` and `./ag ticket done` enforce the same gates.
+Existing-ticket steps are gated: commands check `./ag gate <step> <ID>` and stop if prerequisites are missing. `./ag task add/start`, `./ag ticket set status=…` and `./ag ticket done` enforce the critical gates.
 Memory: `/sdd-remember`. Each command lives in `.agents/commands/`; if your tool has no slash commands and the user writes `/sdd-plan …`, read `.agents/commands/sdd-plan.md` and follow it.
 
 Ticket status: `idea → spec → plan → dev → review → done` (`dev`/`review` are computed from sub-tasks; `rejected` for NO-GO).
