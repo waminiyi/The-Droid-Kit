@@ -5,7 +5,7 @@ slug: simplify-agentic-workflow
 status: plan
 priority: P2
 created: 2026-12-14T10:29+01:00
-updated: 2026-12-14T10:45+01:00
+updated: 2026-12-14T10:46+01:00
 subtasks:
 - id: F-001.1
   title: Simplify and validate the feature workflow
@@ -96,7 +96,7 @@ subtasks:
   - 2026-12-14T10:45+01:00 [agent] status=done
 - id: F-001.4
   title: Make committed review scope traceable
-  status: todo
+  status: done
   files:
   - .agents/commands/sdd-implement.md
   - .agents/commands/sdd-review.md
@@ -106,8 +106,11 @@ subtasks:
   acceptance:
   - Review identifies all ticket task commits and fails explicitly when the scope is ambiguous
   - Coverage includes multiple task commits and unrelated commits
+  assignee: agent
   log:
   - 2026-12-14T10:38+01:00 [agent] created
+  - 2026-12-14T10:45+01:00 [agent] status=in_progress, assignee=agent
+  - 2026-12-14T10:46+01:00 [agent] status=done
 log:
 - 2026-12-14T10:29+01:00 [agent] created (id claimed on origin)
 - 2026-12-14T10:29+01:00 [agent] status=plan

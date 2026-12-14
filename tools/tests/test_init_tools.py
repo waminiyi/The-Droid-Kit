@@ -3,7 +3,7 @@ import json
 import sys
 import unittest
 
-from helpers import KitRepoTest, clean_env, commit_all
+from helpers import KitRepoTest, clean_env, commit_all, git, write
 
 try:
     import tomllib
@@ -156,6 +156,37 @@ class RealRepoCommands(unittest.TestCase):
         self.assertIn("existing plan", command)
         self.assertIn("do not rewrite", command)
         self.assertIn("renewed human approval", command)
+
+    def test_commit_and_review_commands_require_exact_task_association(self):
+        from pathlib import Path
+        commands = Path(__file__).resolve().parents[2] / ".agents/commands"
+        implement = (commands / "sdd-implement.md").read_text()
+        review = (commands / "sdd-review.md").read_text()
+        self.assertIn("Task: <sub-task ID>", implement)
+        self.assertIn("Task: <sub-task ID>", review)
+        self.assertIn("ambiguous", review)
+        self.assertIn("unrelated commits", review)
+
+
+class CommitScope(KitRepoTest):
+    def test_exact_task_trailers_distinguish_unrelated_commits(self):
+        write(self.root, "one.txt", "one\n")
+        git(self.root, "add", "one.txt")
+        git(self.root, "commit", "-m", "First task", "-m", "Task: F-001.1")
+        first = git(self.root, "rev-parse", "HEAD")
+        write(self.root, "other.txt", "other\n")
+        git(self.root, "add", "other.txt")
+        git(self.root, "commit", "-m", "Unrelated task", "-m", "Task: F-001.10")
+        write(self.root, "two.txt", "two\n")
+        git(self.root, "add", "two.txt")
+        git(self.root, "commit", "-m", "Second task", "-m", "Task: F-001.2")
+        second = git(self.root, "rev-parse", "HEAD")
+        history = git(self.root, "log", "--format=%H%x00%B%x00", f"{self.base}..HEAD")
+        fields = history.split("\x00")
+        task_ids = {"Task: F-001.1", "Task: F-001.2"}
+        found = {fields[i].strip() for i in range(0, len(fields) - 1, 2)
+                 if task_ids.intersection(fields[i + 1].splitlines())}
+        self.assertEqual(found, {first, second})
 
 
 if __name__ == "__main__":

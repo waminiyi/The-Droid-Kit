@@ -37,8 +37,9 @@ For each sub-task:
    issue, block the task and stop. Mark it done only when all criteria and
    checks pass: `./ag task done <ID>`.
 5. Stage only this task's implementation, tests and relevant ticket metadata;
-   inspect the staged diff and commit once without a `Co-authored-by` trailer
-   or bypassing hooks. If staging or commit fails, stop and report. Never
+   inspect the staged diff and commit once with an exact `Task: <sub-task ID>`
+   line in the commit message, without a `Co-authored-by` trailer or bypassing
+   hooks. If staging or commit fails, stop and report. Never
    include changes belonging to another task or user.
 6. Select the next ready sub-task of the same ticket. If none are ready but
    some remain, report the blocker; otherwise report `/sdd-review <ticket>`.
