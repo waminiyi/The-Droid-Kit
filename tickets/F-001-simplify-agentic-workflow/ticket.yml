@@ -5,7 +5,7 @@ slug: simplify-agentic-workflow
 status: plan
 priority: P2
 created: 2026-12-14T10:29+01:00
-updated: 2026-12-14T10:34+01:00
+updated: 2026-12-14T10:38+01:00
 subtasks:
 - id: F-001.1
   title: Simplify and validate the feature workflow
@@ -57,6 +57,51 @@ subtasks:
   - 2026-12-14T10:29+01:00 [agent] status=in_progress, assignee=agent
   - 2026-12-14T10:33+01:00 [agent] files=.agents/commands/sdd-specify.md,.agents/commands/sdd-plan.md,.agents/commands/sdd-implement.md,.agents/commands/sdd-review.md,.agents/commands/sdd-idea.md,.agents/commands/sdd-clarify.md,.agents/commands/sdd-tasks.md,.agents/commands/sdd-analyze.md,.agents/config.yml,tools/tickets/gates.py,tools/harness/check.py,tools/agentic/doctor.py,tools/agentic/budget.py,tools/tests/test_context.py,tools/tests/test_init_tools.py,tools/tests/test_gates.py,tools/tests/test_harness.py,tools/tests/test_doctor.py,ag,AGENTS.md,Readme.md,tickets/README.md,docs/agentic/README.md,docs/agentic/example-ticket/README.md,cli/src/droidkit/cli.py
   - 2026-12-14T10:34+01:00 [agent] status=done
+- id: F-001.2
+  title: Fix interrupted implementation recovery
+  status: todo
+  files:
+  - .agents/commands/sdd-implement.md
+  - tools/tickets/store.py
+  - tools/tests/test_tickets.py
+  - tools/tests/test_init_tools.py
+  spec:
+  - FR-004
+  - FR-005
+  acceptance:
+  - Interrupted in-progress work is detected and safely resumed or explicitly blocked before other tasks start
+  - Regression coverage checks interruption and pre-existing unrelated changes
+  log:
+  - 2026-12-14T10:38+01:00 [agent] created
+- id: F-001.3
+  title: Preserve approved plans when resuming
+  status: todo
+  files:
+  - .agents/commands/sdd-plan.md
+  - tools/tests/test_gates.py
+  - tools/tests/test_init_tools.py
+  spec:
+  - FR-003
+  - FR-007
+  acceptance:
+  - A human-approved plan can be resumed without being overwritten or reset
+  - Plan changes require renewed approval and the approval flow has regression coverage
+  log:
+  - 2026-12-14T10:38+01:00 [agent] created
+- id: F-001.4
+  title: Make committed review scope traceable
+  status: todo
+  files:
+  - .agents/commands/sdd-implement.md
+  - .agents/commands/sdd-review.md
+  - tools/tests/test_init_tools.py
+  spec:
+  - FR-006
+  acceptance:
+  - Review identifies all ticket task commits and fails explicitly when the scope is ambiguous
+  - Coverage includes multiple task commits and unrelated commits
+  log:
+  - 2026-12-14T10:38+01:00 [agent] created
 log:
 - 2026-12-14T10:29+01:00 [agent] created (id claimed on origin)
 - 2026-12-14T10:29+01:00 [agent] status=plan
