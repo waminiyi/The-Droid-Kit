@@ -129,7 +129,7 @@ def new(args: argparse.Namespace) -> int:
                 return 1
 
     print(f"\nDone: {dest}\nNext:\n  cd {dest}\n  git remote add origin <url>   # before the first ticket (ids are claimed on the remote)\n"
-          "  git add -A && git commit -m \"chore: create project from The Droid Kit\"\n  then /sdd-idea in your agent")
+          "  git add -A && git commit -m \"chore: create project from The Droid Kit\"\n  then /sdd-specify in your agent")
     return 0
 
 

@@ -53,7 +53,9 @@ class GateContract(KitRepoTest):
         write(self.root, f"{folder}/spec.md", "---\nstatus: draft\n---\nJust some prose, no requirement.\n")
         self.assertNotEqual(self.gate("plan").returncode, 0)
         write(self.root, f"{folder}/spec.md", "---\nstatus: draft\n---\nFR-001 x [NEEDS CLARIFICATION] which provider?\n")
-        self.assertNotEqual(self.gate("plan").returncode, 0)
+        result = self.gate("plan")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("/sdd-specify F-001", result.stdout)
 
     # -- configurable values ---------------------------------------------------------------------------------------
     def test_values_can_be_written_in_another_language(self):
@@ -73,6 +75,21 @@ class GateContract(KitRepoTest):
         self.set_tickets_config(require_plan_approval=True)
         self.assertNotEqual(self.gate("tasks").returncode, 0)
 
+    def test_approval_gate_allows_resume_and_blocks_revised_draft(self):
+        folder = self.feature()
+        write(self.root, f"{folder}/spec.md", "---\nstatus: clarified\n---\nFR-001 x\n")
+        plan = f"{folder}/plan.md"
+        write(self.root, plan, "---\nstatus: draft\n---\nInitial plan.\n")
+        self.set_tickets_config(require_plan_approval=True)
+        self.assertNotEqual(self.gate("tasks").returncode, 0)
+        write(self.root, plan, "---\nstatus: approved\n---\nInitial plan.\n")
+        self.assertEqual(self.gate("tasks").returncode, 0)
+        self.ag_ticket("task", "add", "F-001", "First", "--files", "a.kt")
+        write(self.root, plan, "---\nstatus: draft\n---\nRevised plan.\n")
+        self.assertNotEqual(self.gate("tasks").returncode, 0)
+        write(self.root, plan, "---\nstatus: approved\n---\nRevised plan.\n")
+        self.assertEqual(self.gate("tasks").returncode, 0)
+
     # -- errors ----------------------------------------------------------------------------------------------------
     def test_invalid_front_matter_names_the_file(self):
         self.ag_ticket("ticket", "new", "feature", "Login", "--slug", "login", "--doc", "idea")
@@ -90,6 +107,19 @@ class GateContract(KitRepoTest):
             write(self.root, "tickets/F-001-login/idea.md", f"---\nverdict: {verdict}\n---\nWhatever text.\n")
             self.assertEqual(self.gate("specify").returncode == 0, ok, verdict)
         self.assertTrue(idea.exists())
+
+    def test_existing_idea_requires_a_human_decision(self):
+        self.ag_ticket("ticket", "new", "feature", "Login", "--slug", "login", "--doc", "idea")
+        result = self.gate("specify")
+        self.assertIn("ask the human", result.stdout)
+        self.assertNotIn("/sdd-idea", result.stdout)
+
+    def test_missing_tasks_directs_features_to_plan(self):
+        folder = self.feature()
+        write(self.root, f"{folder}/plan.md", "---\nstatus: draft\n---\nA completed plan.\n")
+        result = self.gate("implement")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("/sdd-plan F-001", result.stdout)
 
     def test_review_verdict_controls_done(self):
         shutil.copytree(EXAMPLE, self.root / "tickets" / EXAMPLE.name)

@@ -16,7 +16,7 @@ tickets:
   remote: origin
   scan_refs_max: 200
   lock_timeout: 20   # seconds to wait for the lock shared by all worktrees
-  require_plan_approval: false   # true: /sdd-tasks needs `status: approved` in the plan front matter (human gate)
+  require_plan_approval: false   # true: sub-tasks need `status: approved` in the plan front matter (human gate)
 # What the gates read (tools/tickets/gates.py). They read YAML front matter keys, never headings or prose, so you may
 # rename or delete any section of a template and write the body in any language. Change a value below if your team
 # writes the keys in another language (e.g. `verdict: approuve`). Shown here with their defaults.
@@ -40,11 +40,6 @@ design_system:
   enforce_trace: true
   ui_files: ['**/ui/**/*.kt', '**/*Screen.kt']
   ui_exclude: ['design-system/**', '**/test/**', '**/androidTest/**', '**/*ViewModel.kt', '**/*UiState.kt']
-# Tokens an agent pays before any work (./ag budget, checked by `verify`/`full`). ~tokens = chars / 4.
-context_budget:
-  always_on_tokens: 4000      # AGENTS.md + CLAUDE.md + constitution + project.md
-  command_tokens: 700         # any single /sdd-* command
-  max_lines: {AGENTS.md: 80, .agents/memory/project.md: 150, .agents/memory/constitution.md: 60}
 harness:
   gradle: ./gradlew
   gradle_args: [--console=plain, --continue, --build-cache, --configuration-cache, -q]
@@ -62,9 +57,9 @@ harness:
       description: fast + unit tests on changed modules (gate before a sub-task is done)
       tasks: [detekt, lintDebug, testDebugUnitTest]
       scope: changed
-      pre: [ds-check, ds-trace, docs-check, budget]
+      pre: [ds-check, ds-trace, docs-check]
     full:
       description: CI parity on all modules
       tasks: [detekt, lintDebug, testDebugUnitTest, assembleDebug]
       scope: all
-      pre: [ds-check, tickets-validate, ds-trace, docs-check, budget]
+      pre: [ds-check, tickets-validate, ds-trace, docs-check]

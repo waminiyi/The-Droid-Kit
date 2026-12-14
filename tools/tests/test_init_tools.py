@@ -3,7 +3,7 @@ import json
 import sys
 import unittest
 
-from helpers import KitRepoTest, clean_env, commit_all
+from helpers import KitRepoTest, clean_env, commit_all, git, write
 
 try:
     import tomllib
@@ -96,15 +96,15 @@ class Drift(Generate):
 
     def test_deleted_generated_file_is_missing(self):
         self.init("claude")
-        (self.root / ".claude/commands/sdd-idea.md").unlink()
-        self.assertIn("missing: .claude/commands/sdd-idea.md", self.init("--check", check=False).stdout)
+        (self.root / ".claude/commands/sdd-review.md").unlink()
+        self.assertIn("missing: .claude/commands/sdd-review.md", self.init("--check", check=False).stdout)
 
     def test_removed_command_is_reported_then_cleaned(self):
         self.init("claude")
-        (self.root / ".agents/commands/sdd-idea.md").unlink()
+        (self.root / ".agents/commands/sdd-review.md").unlink()
         self.assertIn("leftover", self.init("--check", check=False).stdout)
         self.init("claude")
-        self.assertFalse((self.root / ".claude/commands/sdd-idea.md").exists())
+        self.assertFalse((self.root / ".claude/commands/sdd-review.md").exists())
         self.assertEqual(self.init("--check", check=False).returncode, 0)
 
     def test_a_named_tool_never_generated_counts_as_missing(self):
@@ -120,10 +120,73 @@ class RealRepoCommands(unittest.TestCase):
         sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parents[1] / "agentic"))
         import init_tools
         loaded = init_tools.load_commands()
-        self.assertGreaterEqual(len(loaded), 12)
+        self.assertEqual(
+            {name for name, _, _ in loaded},
+            {"sdd-specify", "sdd-plan", "sdd-implement", "sdd-review",
+             "sdd-bug-assess", "sdd-bug-fix", "sdd-bug-test", "sdd-remember"},
+        )
         for name, meta, body in loaded:
             self.assertTrue(meta.get("description"), name)
             self.assertTrue(body.strip(), name)
+
+    def test_feature_commands_include_the_integrated_safety_contract(self):
+        from pathlib import Path
+        commands = Path(__file__).resolve().parents[2] / ".agents" / "commands"
+        specify = (commands / "sdd-specify.md").read_text()
+        plan = (commands / "sdd-plan.md").read_text()
+        implement = (commands / "sdd-implement.md").read_text()
+        self.assertLess(specify.index("Ask design-changing questions"), specify.index("create the ticket"))
+        self.assertIn("reconcile rather than duplicate", plan)
+        for requirement in ("pre-staged", "pre-existing", "check verify", "task done",
+                            "commit once", "without a `Co-authored-by` trailer"):
+            self.assertIn(requirement, implement)
+
+    def test_interrupted_task_is_checked_before_selecting_another(self):
+        from pathlib import Path
+        command = (Path(__file__).resolve().parents[2] / ".agents/commands/sdd-implement.md").read_text()
+        self.assertIn("./ag ticket show", command)
+        self.assertIn("in_progress", command)
+        self.assertIn("Before selecting or starting", command)
+        self.assertIn("do not assume ownership", command)
+        self.assertIn("unrelated changes", command)
+
+    def test_planning_preserves_approval_when_resumed(self):
+        from pathlib import Path
+        command = (Path(__file__).resolve().parents[2] / ".agents/commands/sdd-plan.md").read_text()
+        self.assertIn("existing plan", command)
+        self.assertIn("do not rewrite", command)
+        self.assertIn("renewed human approval", command)
+
+    def test_commit_and_review_commands_require_exact_task_association(self):
+        from pathlib import Path
+        commands = Path(__file__).resolve().parents[2] / ".agents/commands"
+        implement = (commands / "sdd-implement.md").read_text()
+        review = (commands / "sdd-review.md").read_text()
+        self.assertIn("<sub-task ID>: ", implement)
+        self.assertIn("<sub-task ID>: ", review)
+        self.assertIn("ambiguous", review)
+        self.assertIn("unrelated commits", review)
+
+
+class CommitScope(KitRepoTest):
+    def test_exact_task_prefixes_distinguish_unrelated_commits(self):
+        write(self.root, "one.txt", "one\n")
+        git(self.root, "add", "one.txt")
+        git(self.root, "commit", "-m", "F-001.1: First task")
+        first = git(self.root, "rev-parse", "HEAD")
+        write(self.root, "other.txt", "other\n")
+        git(self.root, "add", "other.txt")
+        git(self.root, "commit", "-m", "F-001.10: Unrelated task")
+        write(self.root, "two.txt", "two\n")
+        git(self.root, "add", "two.txt")
+        git(self.root, "commit", "-m", "F-001.2: Second task")
+        second = git(self.root, "rev-parse", "HEAD")
+        history = git(self.root, "log", "--format=%H%x00%B%x00", f"{self.base}..HEAD")
+        fields = history.split("\x00")
+        task_ids = {"F-001.1: ", "F-001.2: "}
+        found = {fields[i].strip() for i in range(0, len(fields) - 1, 2)
+                 if any(fields[i + 1].startswith(prefix) for prefix in task_ids)}
+        self.assertEqual(found, {first, second})
 
 
 if __name__ == "__main__":

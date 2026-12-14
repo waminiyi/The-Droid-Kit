@@ -1,4 +1,4 @@
-"""Token-cost tooling: context budget, ./ag find (no code graph), ./ag ds (no MCP)."""
+"""Code navigation and design-system tooling without MCP."""
 import subprocess
 import sys
 import unittest
@@ -7,36 +7,7 @@ from pathlib import Path
 from helpers import REPO, KitRepoTest, TempDirTest, clean_env, write
 
 sys.path.insert(0, str(REPO / "tools" / "agentic"))
-import budget  # noqa: E402
 import find  # noqa: E402
-
-
-class Budget(TempDirTest):
-    def test_tokens_are_a_quarter_of_the_characters(self):
-        self.assertEqual(budget.tokens("x" * 400), 100)
-
-    def test_always_on_total_and_line_counts(self):
-        write(self.root, "AGENTS.md", "a\n" * 10)
-        write(self.root, ".agents/memory/project.md", "b" * 400 + "\n")
-        write(self.root, ".agents/commands/sdd-x.md", "c" * 4000)
-        measured = budget.measure(self.root)
-        self.assertEqual(measured["always_on"]["AGENTS.md"]["lines"], 10)
-        self.assertEqual(measured["commands"]["sdd-x"], 1000)
-
-    def test_over_budget_is_reported_with_the_cause(self):
-        measured = {"always_on": {"AGENTS.md": {"tokens": 5000, "lines": 120}}, "commands": {"sdd-big": 2000}}
-        found = budget.problems(measured, budget.DEFAULTS)
-        text = "\n".join(found)
-        self.assertIn("always-on context is ~5000 tokens", text)
-        self.assertIn("AGENTS.md has 120 lines", text)
-        self.assertIn("/sdd-big is ~2000 tokens", text)
-
-    def test_within_budget_is_silent(self):
-        measured = {"always_on": {"AGENTS.md": {"tokens": 1200, "lines": 60}}, "commands": {"sdd-x": 400}}
-        self.assertEqual(budget.problems(measured, budget.DEFAULTS), [])
-
-    def test_the_real_repository_is_within_budget(self):
-        self.assertEqual(budget.problems(budget.measure(), budget.limits()), [])
 
 
 KOTLIN = """package demo

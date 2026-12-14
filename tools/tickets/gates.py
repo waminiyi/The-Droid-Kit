@@ -103,7 +103,7 @@ def _clarified(ticket: Ticket) -> list[str]:
     lines = spec.read_text(encoding="utf-8").splitlines() if spec.is_file() else []
     marker = setting("needs_clarification")
     count = sum(1 for l in lines if marker in l and not PLACEHOLDER.search(l.replace(marker, "")))
-    return [f"spec.md still has {count} {marker} → /sdd-clarify {ticket.id}"] if count else []
+    return [f"spec.md still has {count} {marker} → /sdd-specify {ticket.id}"] if count else []
 
 
 def _plan_ready(ticket: Ticket) -> list[str]:
@@ -139,7 +139,7 @@ def _scope(meta: dict[str, Any]) -> list[str]:
 
 
 def _has_tasks(ticket: Ticket) -> list[str]:
-    return [] if ticket.tasks else [f"no sub-task yet → /sdd-tasks {ticket.id}" if ticket.data["type"] == "feature"
+    return [] if ticket.tasks else [f"no sub-task yet → /sdd-plan {ticket.id}" if ticket.data["type"] == "feature"
                                     else f"no sub-task yet → /sdd-bug-fix {ticket.id}"]
 
 
@@ -180,7 +180,7 @@ def _idea_go(ticket: Ticket) -> list[str]:
     go = str(setting("values", "go")).casefold()
     if not verdict.casefold().startswith(go) or verdict.casefold().startswith("no"):
         return [f"idea.md `verdict` is '{verdict or 'empty'}', expected '{go}' (or '{go}-with-conditions') "
-                f"→ finish /sdd-idea or ./ag ticket reject {ticket.id}"]
+                "→ ask the human to resolve the existing idea decision"]
     return []
 
 

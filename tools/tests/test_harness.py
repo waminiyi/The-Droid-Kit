@@ -53,6 +53,13 @@ class TaskMapping(unittest.TestCase):
     def test_every_profile_runs_the_bang_check(self):
         self.assertEqual(check.profile_pre_steps({"pre": ["ds-check"]}), ["no-bang", "ds-check"])
 
+    def test_profiles_keep_quality_checks_without_budget(self):
+        profiles = check.config()["harness"]["profiles"]
+        self.assertNotIn("budget", check.PRE_STEPS)
+        for name in ("verify", "full"):
+            self.assertTrue({"ds-check", "ds-trace", "docs-check"} <= set(profiles[name]["pre"]))
+            self.assertNotIn("budget", profiles[name]["pre"])
+
 
 if __name__ == "__main__":
     unittest.main()

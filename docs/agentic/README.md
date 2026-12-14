@@ -10,22 +10,22 @@ This document explains the *why* and the moving parts. It does not repeat the co
 ```
 AGENTS.md                     single entry point of every agent (short, links to the rest)
 CLAUDE.md                     @AGENTS.md + Claude Code specifics
-ag                            the one CLI: ticket, task, check, ds, find, init, guard, doctor, docs, budget...
+ag                            the one CLI: ticket, task, check, ds, find, init, guard, doctor, docs...
 .agents/
   config.yml                  configuration of all the tooling
   approvals.yml               human-only exceptions to the guard
   memory/                     constitution.md, project.md (facts, glossary, pitfalls), decisions/ (ADRs)
   commands/                   source of the /sdd-* commands (neutral format)
-  templates/                  idea, spec, plan, bug, review, adr
+  templates/                  spec, plan, bug, review, adr (plus legacy idea)
   generated/                  design-system.json (./ag ds, served by the MCP server)
-tickets/F-012-slug/           ticket.yml (ticket + sub-tasks), idea, spec, plan, review
+tickets/F-012-slug/           ticket.yml (ticket + sub-tasks), spec, plan, review
 tickets/B-007-slug/           ticket.yml, bug.md
 tools/
   tickets/                    store, ids (collision-free numbers), CLI, web board
   harness/                    check.py (Gradle on changed modules), scope.py, guard.py
   design_system/              Compose extractor: JSON catalog + detekt config
   mcp/design_system_mcp.py    MCP server: ds_search, ds_component, ds_tokens (also usable as ./ag ds search...)
-  agentic/                    init_tools.py, doctor.py, doccheck.py, budget.py, find.py, adr.py, common.py
+  agentic/                    init_tools.py, doctor.py, doccheck.py, find.py, adr.py, common.py
   hooks/pre-commit            runs the guard before each commit
   tests/                      tests of the tooling itself (./ag selftest), fixtures, golden files
 design-system/                annotated Compose module (example: a few components + tokens)
@@ -50,7 +50,7 @@ Duplicated rules drift. Each fact has one home, and the other documents link to 
 | Commands an agent runs | `AGENTS.md` (table), `ag` (the real list) | `./ag docs --check` |
 | Quality profiles | `.agents/config.yml` | `./ag docs --check` |
 | Design system API | the Kotlin code of `:design-system` | `./ag ds --check` |
-| Project facts, glossary, pitfalls | `.agents/memory/project.md` | `./ag budget` (size) |
+| Project facts, glossary, pitfalls | `.agents/memory/project.md` | human review |
 | Slash commands | `.agents/commands/` (generated per tool) | `./ag init --check` |
 | Ticket state | `tickets/*/ticket.yml`, edited through the CLI | `./ag guard`, `./ag ticket validate` |
 
@@ -65,13 +65,13 @@ Duplicated rules drift. Each fact has one home, and the other documents link to 
 
 `dev` and `review` are computed: the ticket moves to `dev` when a sub-task starts and to `review` when all are done. The `ticket.yml` schema is in `tickets/README.md`. A complete worked example, from spec to done, is in `docs/agentic/example-ticket/`.
 
-An agent cannot skip a step: every `/sdd-*` command starts with `./ag gate <step> <ID>`, and the CLI applies the same checks itself (`--force` bypasses one and leaves a log entry).
+Existing-ticket steps check `./ag gate <step> <ID>`; the CLI enforces critical checks too. A new specification is analyzed and clarified before its ticket exists. A `--force` bypass is logged and requires human authorization.
 
 | Step | Prerequisite | Enforced by |
 |---|---|---|
-| specify | if `idea.md` exists: front matter `verdict: go` (or `go-with-conditions`) | `/sdd-specify` |
+| specify | for an existing ticket, if `idea.md` exists: front matter `verdict: go` (or `go-with-conditions`) | `/sdd-specify` |
 | plan | `spec.md` with requirement lines (`FR-001 …`) and no `[NEEDS CLARIFICATION]` marker left | `/sdd-plan` |
-| tasks | `plan.md` no longer the untouched template (`status: approved` if `tickets.require_plan_approval: true`) | `task add`, `ticket set status=plan` |
+| sub-tasks | `plan.md` no longer the untouched template (`status: approved` if `tickets.require_plan_approval: true`) | `task add`, `ticket set status=plan` |
 | implement | plan and sub-tasks (bug: assessment confirmed), dependencies done | `task start` |
 | bug-fix | `bug.md` front matter: `verdict: confirmed` and a non-empty `fix_scope` | `task add` (files limited to the scope) |
 | bug-test | fix sub-tasks done | `/sdd-bug-test` |
@@ -108,13 +108,9 @@ The claim is a tiny parentless commit on the empty tree with a random nonce: it 
 
 | Command | Produces | Suggested model |
 |---|---|---|
-| `/sdd-idea` | ticket at status `idea` + `idea.md`, `verdict` go/no-go | strong |
-| `/sdd-specify` | `spec.md`: user stories, identified FR/NFR/AC, UI states | strong |
-| `/sdd-clarify` | questions one at a time, spec updated | strong |
-| `/sdd-plan` | `plan.md`: files, contracts, constitution check, design system, decisions | strong |
-| `/sdd-tasks` | sub-tasks with files, requirements, Ds components, criteria | medium (`sonnet`) |
-| `/sdd-analyze` | read-only report: coverage, inconsistencies, violations | strong |
-| `/sdd-implement` | one sub-task, tests first, `./ag check verify`, status | medium (`sonnet`) |
+| `/sdd-specify` | analyze existing behavior, clarify questions, then create ticket and `spec.md` | strong |
+| `/sdd-plan` | `plan.md` and traceable sub-tasks, with consistency and coverage checks | strong |
+| `/sdd-implement` | ready sub-tasks in order, each verified and committed separately | medium (`sonnet`) |
 | `/sdd-review` | `review.md`, fix sub-tasks | strong |
 | `/sdd-bug-assess` | read-only: `bug.md` (report, reproduction, cause, fix scope, verdict) | strong |
 | `/sdd-bug-fix` | sub-tasks limited to the assessed scope, test first | medium (`sonnet`) |
@@ -122,6 +118,8 @@ The claim is a tiny parentless commit on the empty tree with a random nonce: it 
 | `/sdd-remember` | compact update of `project.md` (reviewed by you) | small (`haiku`) |
 
 Commands are written once in `.agents/commands/`; each developer generates the ones for their tool with `./ag init <tool>` and re-runs it after editing a command. `./ag init --check` (also part of `./ag doctor`) reports generated files that are missing, stale or left over. A tool without slash commands reads `.agents/commands/<cmd>.md` directly (instruction in `AGENTS.md`).
+
+Implementation stops on pre-staged changes or pre-existing changes in a required file, failed checks or commits, and unresolved blockers. New, uncommitted ticket artifacts also require a human decision before inclusion. It stages only the current sub-task and relevant ticket artifacts, does not bypass hooks, and adds no co-author trailer. Legacy feature tickets, including their `idea.md` decisions, remain valid. The bug workflow remains separate.
 
 ### Supported tools
 
@@ -144,7 +142,7 @@ Three locks make the agent go through the design system:
 
 | Lock | What it guarantees | Where |
 |---|---|---|
-| Instructions | query before writing UI, never guess a parameter | `AGENTS.md`, `/sdd-plan`, `/sdd-tasks`, `/sdd-implement` |
+| Instructions | query before writing UI, never guess a parameter | `AGENTS.md`, `/sdd-plan`, `/sdd-implement` |
 | Traceability | a sub-task touching a UI file declares its components (`ds:`); they must exist in the catalog **and** appear in the code | `./ag task done`, `./ag check verify` (`ds-trace`); UI files are defined by `ui_files` in `config.yml` |
 | detekt | no replaced Material component, no `Color(...)`, no `16.dp` / `14.sp` outside the design system | `./ag check`, CI |
 
@@ -155,7 +153,7 @@ Known limit: traceability proves a component is used, not that it is used well. 
 | Profile | What | Scope |
 |---|---|---|
 | `fast` | detekt (+ ktlint, Compose rules, DS rules) + Android Lint | changed modules and their dependents |
-| `verify` | `fast` + unit tests + current DS catalog + DS traceability + docs check + context budget | changed modules: **required before `task done`** |
+| `verify` | `fast` + unit tests + current DS catalog + DS traceability + docs check | changed modules: **required before `task done`** |
 | `full` | `verify` + assemble + ticket validation | all modules (CI) |
 
 Output is one line per finding (`file:line [rule] message`); the full log is in `build/agentic/last-run.log`. Lint runs per module (`checkDependencies = false`), legacy findings are frozen in `lint-baseline.xml`, and pure Kotlin modules are skipped.
@@ -180,7 +178,7 @@ Exceptions live only in `.agents/approvals.yml` (`baseline_growth`, `forced`), e
 
 | Source of waste | Remedy |
 |---|---|
-| Instructions loaded every session | short `AGENTS.md`; tool-checked rules are not repeated in the constitution; `./ag budget` caps the always-on files (limits in `context_budget`) |
+| Instructions loaded every session | short `AGENTS.md`; tool-checked rules are not repeated in the constitution |
 | Exploring code in a loop | CodeGraph (MCP) first, then `./ag find <Name>` (declaration + file:line, no code graph needed), then line-range reads |
 | Re-reading the whole spec | `./ag task show F-012.3 --context` extracts only the cited requirements |
 | Gradle logs | `./ag check`: one line per finding |
@@ -204,7 +202,7 @@ npm i -g @colbymchenry/codegraph && codegraph install && codegraph init -i
 ./ag selftest                                            # tests of the tooling (unittest, no extra dependency)
 ```
 
-`./ag selftest` covers base resolution, the module graph, ticket gates and ids (worktrees, branches, a real bare remote), the guard (including the real hook), per-tool init output, the docs check, the budget and a golden test of the extractor (`tools/tests/golden/`, refresh with `UPDATE_GOLDEN=1 ./ag selftest` after an intended change).
+`./ag selftest` covers base resolution, the module graph, ticket gates and ids (worktrees, branches, a real bare remote), the guard (including the real hook), per-tool init output, the docs check and a golden test of the extractor (`tools/tests/golden/`, refresh with `UPDATE_GOLDEN=1 ./ag selftest` after an intended change).
 
 ## Versions
 

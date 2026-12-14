@@ -1,0 +1,136 @@
+id: F-001
+type: feature
+title: Simplify the agentic feature workflow
+slug: simplify-agentic-workflow
+status: done
+priority: P2
+created: 2026-12-14T10:29+01:00
+updated: 2026-12-14T10:59+01:00
+subtasks:
+- id: F-001.1
+  title: Simplify and validate the feature workflow
+  status: done
+  files:
+  - .agents/commands/sdd-specify.md
+  - .agents/commands/sdd-plan.md
+  - .agents/commands/sdd-implement.md
+  - .agents/commands/sdd-review.md
+  - .agents/commands/sdd-idea.md
+  - .agents/commands/sdd-clarify.md
+  - .agents/commands/sdd-tasks.md
+  - .agents/commands/sdd-analyze.md
+  - .agents/config.yml
+  - tools/tickets/gates.py
+  - tools/harness/check.py
+  - tools/agentic/doctor.py
+  - tools/agentic/budget.py
+  - tools/tests/test_context.py
+  - tools/tests/test_init_tools.py
+  - tools/tests/test_gates.py
+  - tools/tests/test_harness.py
+  - tools/tests/test_doctor.py
+  - ag
+  - AGENTS.md
+  - Readme.md
+  - tickets/README.md
+  - docs/agentic/README.md
+  - docs/agentic/example-ticket/README.md
+  - cli/src/droidkit/cli.py
+  spec:
+  - FR-001
+  - FR-002
+  - FR-003
+  - FR-004
+  - FR-005
+  - FR-006
+  - FR-007
+  - FR-008
+  - NFR-001
+  - NFR-002
+  acceptance:
+  - Four feature stages work with existing feature and bug tickets
+  - Budget tooling is removed without weakening other quality checks
+  - Tooling tests, guard and verify pass
+  assignee: agent
+  log:
+  - 2026-12-14T10:29+01:00 [agent] created
+  - 2026-12-14T10:29+01:00 [agent] status=in_progress, assignee=agent
+  - 2026-12-14T10:33+01:00 [agent] files=.agents/commands/sdd-specify.md,.agents/commands/sdd-plan.md,.agents/commands/sdd-implement.md,.agents/commands/sdd-review.md,.agents/commands/sdd-idea.md,.agents/commands/sdd-clarify.md,.agents/commands/sdd-tasks.md,.agents/commands/sdd-analyze.md,.agents/config.yml,tools/tickets/gates.py,tools/harness/check.py,tools/agentic/doctor.py,tools/agentic/budget.py,tools/tests/test_context.py,tools/tests/test_init_tools.py,tools/tests/test_gates.py,tools/tests/test_harness.py,tools/tests/test_doctor.py,ag,AGENTS.md,Readme.md,tickets/README.md,docs/agentic/README.md,docs/agentic/example-ticket/README.md,cli/src/droidkit/cli.py
+  - 2026-12-14T10:34+01:00 [agent] status=done
+- id: F-001.2
+  title: Fix interrupted implementation recovery
+  status: done
+  files:
+  - .agents/commands/sdd-implement.md
+  - tools/tickets/store.py
+  - tools/tests/test_tickets.py
+  - tools/tests/test_init_tools.py
+  spec:
+  - FR-004
+  - FR-005
+  acceptance:
+  - Interrupted in-progress work is detected and safely resumed or explicitly blocked before other tasks start
+  - Regression coverage checks interruption and pre-existing unrelated changes
+  assignee: agent
+  log:
+  - 2026-12-14T10:38+01:00 [agent] created
+  - 2026-12-14T10:42+01:00 [agent] status=in_progress, assignee=agent
+  - 2026-12-14T10:44+01:00 [agent] status=done
+- id: F-001.3
+  title: Preserve approved plans when resuming
+  status: done
+  files:
+  - .agents/commands/sdd-plan.md
+  - tools/tests/test_gates.py
+  - tools/tests/test_init_tools.py
+  spec:
+  - FR-003
+  - FR-007
+  acceptance:
+  - A human-approved plan can be resumed without being overwritten or reset
+  - Plan changes require renewed approval and the approval flow has regression coverage
+  assignee: agent
+  log:
+  - 2026-12-14T10:38+01:00 [agent] created
+  - 2026-12-14T10:44+01:00 [agent] status=in_progress, assignee=agent
+  - 2026-12-14T10:45+01:00 [agent] status=done
+- id: F-001.4
+  title: Make committed review scope traceable
+  status: done
+  files:
+  - .agents/commands/sdd-implement.md
+  - .agents/commands/sdd-review.md
+  - tools/tests/test_init_tools.py
+  spec:
+  - FR-006
+  acceptance:
+  - Review identifies all ticket task commits and fails explicitly when the scope is ambiguous
+  - Coverage includes multiple task commits and unrelated commits
+  assignee: agent
+  log:
+  - 2026-12-14T10:38+01:00 [agent] created
+  - 2026-12-14T10:45+01:00 [agent] status=in_progress, assignee=agent
+  - 2026-12-14T10:46+01:00 [agent] status=done
+- id: F-001.5
+  title: Prefix task commits with the task identifier
+  status: done
+  files:
+  - .agents/commands/sdd-implement.md
+  - .agents/commands/sdd-review.md
+  - tools/tests/test_init_tools.py
+  - tickets/F-001-simplify-agentic-workflow/review.md
+  spec:
+  - FR-004
+  - FR-006
+  acceptance:
+  - Commit subjects begin with the exact sub-task ID and review resolves exact prefixes
+  - Existing F-001 task commit subjects use the same format
+  assignee: agent
+  log:
+  - 2026-12-14T10:53+01:00 [agent] created
+  - 2026-12-14T10:53+01:00 [agent] status=in_progress, assignee=agent
+  - 2026-12-14T10:55+01:00 [agent] status=done
+log:
+- 2026-12-14T10:29+01:00 [agent] created (id claimed on origin)
+- 2026-12-14T10:29+01:00 [agent] status=plan
+- 2026-12-14T10:59+01:00 [agent] status=done
