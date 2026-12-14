@@ -150,6 +150,13 @@ class RealRepoCommands(unittest.TestCase):
         self.assertIn("do not assume ownership", command)
         self.assertIn("unrelated changes", command)
 
+    def test_planning_preserves_approval_when_resumed(self):
+        from pathlib import Path
+        command = (Path(__file__).resolve().parents[2] / ".agents/commands/sdd-plan.md").read_text()
+        self.assertIn("existing plan", command)
+        self.assertIn("do not rewrite", command)
+        self.assertIn("renewed human approval", command)
+
 
 if __name__ == "__main__":
     unittest.main()

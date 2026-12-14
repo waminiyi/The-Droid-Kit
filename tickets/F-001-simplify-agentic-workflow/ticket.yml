@@ -5,7 +5,7 @@ slug: simplify-agentic-workflow
 status: plan
 priority: P2
 created: 2026-12-14T10:29+01:00
-updated: 2026-12-14T10:44+01:00
+updated: 2026-12-14T10:45+01:00
 subtasks:
 - id: F-001.1
   title: Simplify and validate the feature workflow
@@ -78,7 +78,7 @@ subtasks:
   - 2026-12-14T10:44+01:00 [agent] status=done
 - id: F-001.3
   title: Preserve approved plans when resuming
-  status: todo
+  status: done
   files:
   - .agents/commands/sdd-plan.md
   - tools/tests/test_gates.py
@@ -89,8 +89,11 @@ subtasks:
   acceptance:
   - A human-approved plan can be resumed without being overwritten or reset
   - Plan changes require renewed approval and the approval flow has regression coverage
+  assignee: agent
   log:
   - 2026-12-14T10:38+01:00 [agent] created
+  - 2026-12-14T10:44+01:00 [agent] status=in_progress, assignee=agent
+  - 2026-12-14T10:45+01:00 [agent] status=done
 - id: F-001.4
   title: Make committed review scope traceable
   status: todo

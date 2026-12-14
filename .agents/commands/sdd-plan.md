@@ -9,10 +9,15 @@ Plan: $ARGUMENTS (first token = ticket ID, rest = constraints).
    project memory; use targeted code queries for the simplest solution.
 2. For each UI need, query `ds_search`, then `ds_component` for each selected
    component. Plan missing components as separate design-system work.
-3. Write the ticket's `plan.md` from `.agents/templates/plan.md`: exact files,
-   contracts, decisions, test strategy, FR/NFR coverage and constitution
-   compliance by article. List public API changes. Project-wide dependencies,
-   modules or patterns require an ADR. Keep the plan within two pages.
+3. Inspect the existing plan and its front matter before editing. If it is
+   complete and satisfies the spec, do not rewrite it: retain its status and
+   resume at step 4. For a missing plan use `.agents/templates/plan.md`; fill
+   incomplete plans in place. If a substantive change to an approved plan is
+   needed, set its status to draft before editing and obtain renewed human approval
+   when plan approval is configured. Never approve it on the human's behalf.
+   Include exact files, contracts, decisions, test strategy, FR/NFR coverage and
+   constitution compliance by article. List public API changes. Project-wide
+   dependencies, modules or patterns require an ADR. Keep it within two pages.
 4. Run `./ag ticket set <ID> status=plan` and `./ag gate tasks <ID>`. Respect
    configured human approval; if blocked, stop without bypassing the gate.
 5. Inspect existing sub-tasks first; reconcile rather than duplicate them.

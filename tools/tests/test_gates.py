@@ -75,6 +75,21 @@ class GateContract(KitRepoTest):
         self.set_tickets_config(require_plan_approval=True)
         self.assertNotEqual(self.gate("tasks").returncode, 0)
 
+    def test_approval_gate_allows_resume_and_blocks_revised_draft(self):
+        folder = self.feature()
+        write(self.root, f"{folder}/spec.md", "---\nstatus: clarified\n---\nFR-001 x\n")
+        plan = f"{folder}/plan.md"
+        write(self.root, plan, "---\nstatus: draft\n---\nInitial plan.\n")
+        self.set_tickets_config(require_plan_approval=True)
+        self.assertNotEqual(self.gate("tasks").returncode, 0)
+        write(self.root, plan, "---\nstatus: approved\n---\nInitial plan.\n")
+        self.assertEqual(self.gate("tasks").returncode, 0)
+        self.ag_ticket("task", "add", "F-001", "First", "--files", "a.kt")
+        write(self.root, plan, "---\nstatus: draft\n---\nRevised plan.\n")
+        self.assertNotEqual(self.gate("tasks").returncode, 0)
+        write(self.root, plan, "---\nstatus: approved\n---\nRevised plan.\n")
+        self.assertEqual(self.gate("tasks").returncode, 0)
+
     # -- errors ----------------------------------------------------------------------------------------------------
     def test_invalid_front_matter_names_the_file(self):
         self.ag_ticket("ticket", "new", "feature", "Login", "--slug", "login", "--doc", "idea")
