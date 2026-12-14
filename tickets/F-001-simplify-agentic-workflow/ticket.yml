@@ -5,7 +5,7 @@ slug: simplify-agentic-workflow
 status: plan
 priority: P2
 created: 2026-12-14T10:29+01:00
-updated: 2026-12-14T10:38+01:00
+updated: 2026-12-14T10:44+01:00
 subtasks:
 - id: F-001.1
   title: Simplify and validate the feature workflow
@@ -59,7 +59,7 @@ subtasks:
   - 2026-12-14T10:34+01:00 [agent] status=done
 - id: F-001.2
   title: Fix interrupted implementation recovery
-  status: todo
+  status: done
   files:
   - .agents/commands/sdd-implement.md
   - tools/tickets/store.py
@@ -71,8 +71,11 @@ subtasks:
   acceptance:
   - Interrupted in-progress work is detected and safely resumed or explicitly blocked before other tasks start
   - Regression coverage checks interruption and pre-existing unrelated changes
+  assignee: agent
   log:
   - 2026-12-14T10:38+01:00 [agent] created
+  - 2026-12-14T10:42+01:00 [agent] status=in_progress, assignee=agent
+  - 2026-12-14T10:44+01:00 [agent] status=done
 - id: F-001.3
   title: Preserve approved plans when resuming
   status: todo

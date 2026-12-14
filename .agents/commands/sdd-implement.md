@@ -4,9 +4,19 @@ argument-hint: "[F-012.3 | F-012]"
 tier: medium
 claude_model: sonnet
 ---
-Implement: $ARGUMENTS. Select one feature ticket (an explicit sub-task selects
-its ticket; empty selects the next ready sub-task's ticket). Process its ready
-sub-tasks in dependency order until all are done or blocked.
+Implement: $ARGUMENTS. An explicit sub-task selects its feature ticket. For an
+empty argument, inspect open feature tickets using `./ag ticket list --type
+feature` and `./ag ticket show <ID>` before choosing the next ready ticket.
+
+Before selecting or starting any task, inspect `./ag ticket show <ID>` for
+`in_progress` tasks. If any exist, stop and ask the human how to recover them;
+do not assume ownership or start another task, even if it is ready or explicitly
+requested. For an empty argument, perform this check across all open feature
+tickets before using `./ag task next`. Preserve unrelated changes and do not
+reassign, reset or stage interrupted work without authorization.
+
+Once clear, process the selected ticket's ready sub-tasks in dependency order
+until all are done or blocked. Repeat the check before selecting the next task.
 
 For each sub-task:
 1. Read `./ag task show <ID> --context` and check `./ag gate implement <ID>`.

@@ -2,7 +2,7 @@
 import shutil
 import unittest
 
-from helpers import REPO, KitRepoTest, commit_all, write
+from helpers import REPO, KitRepoTest, commit_all, git, write
 
 EXAMPLE = REPO / "docs" / "agentic" / "example-ticket" / "F-001-example-login-form"
 
@@ -49,6 +49,20 @@ class TicketFlow(KitRepoTest):
         self.ag_ticket("task", "start", "F-001.1")
         self.ag_ticket("task", "done", "F-001.1")
         self.assertEqual(self.ag_ticket("task", "start", "F-001.2").returncode, 0)
+
+    def test_interrupted_task_is_visible_before_another_ready_task(self):
+        ticket = self.ready_ticket()
+        self.ag_ticket("task", "add", ticket, "Interrupted", "--files", "a.kt")
+        self.ag_ticket("task", "add", ticket, "Independent", "--files", "b.kt")
+        self.ag_ticket("task", "start", "F-001.1")
+        write(self.root, "unrelated.txt", "untouched user work\n")
+        before = git(self.root, "status", "--porcelain")
+        shown = self.ag_ticket("ticket", "show", ticket).stdout
+        self.assertIn("F-001.1", shown)
+        self.assertIn("in_progress", shown)
+        self.assertIn("F-001.2", self.ag_ticket("task", "next", "--ticket", ticket).stdout)
+        self.assertEqual(git(self.root, "status", "--porcelain"), before)
+        self.assertEqual((self.root / "unrelated.txt").read_text(), "untouched user work\n")
 
     def test_ticket_cannot_be_done_without_review(self):
         ticket = self.ready_ticket()

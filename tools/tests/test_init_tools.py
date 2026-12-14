@@ -141,6 +141,15 @@ class RealRepoCommands(unittest.TestCase):
                             "commit once", "without a `Co-authored-by` trailer"):
             self.assertIn(requirement, implement)
 
+    def test_interrupted_task_is_checked_before_selecting_another(self):
+        from pathlib import Path
+        command = (Path(__file__).resolve().parents[2] / ".agents/commands/sdd-implement.md").read_text()
+        self.assertIn("./ag ticket show", command)
+        self.assertIn("in_progress", command)
+        self.assertIn("Before selecting or starting", command)
+        self.assertIn("do not assume ownership", command)
+        self.assertIn("unrelated changes", command)
+
 
 if __name__ == "__main__":
     unittest.main()
