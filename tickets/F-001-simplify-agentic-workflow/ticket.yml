@@ -2,10 +2,10 @@ id: F-001
 type: feature
 title: Simplify the agentic feature workflow
 slug: simplify-agentic-workflow
-status: plan
+status: done
 priority: P2
 created: 2026-12-14T10:29+01:00
-updated: 2026-12-14T10:46+01:00
+updated: 2026-12-14T10:59+01:00
 subtasks:
 - id: F-001.1
   title: Simplify and validate the feature workflow
@@ -111,6 +111,26 @@ subtasks:
   - 2026-12-14T10:38+01:00 [agent] created
   - 2026-12-14T10:45+01:00 [agent] status=in_progress, assignee=agent
   - 2026-12-14T10:46+01:00 [agent] status=done
+- id: F-001.5
+  title: Prefix task commits with the task identifier
+  status: done
+  files:
+  - .agents/commands/sdd-implement.md
+  - .agents/commands/sdd-review.md
+  - tools/tests/test_init_tools.py
+  - tickets/F-001-simplify-agentic-workflow/review.md
+  spec:
+  - FR-004
+  - FR-006
+  acceptance:
+  - Commit subjects begin with the exact sub-task ID and review resolves exact prefixes
+  - Existing F-001 task commit subjects use the same format
+  assignee: agent
+  log:
+  - 2026-12-14T10:53+01:00 [agent] created
+  - 2026-12-14T10:53+01:00 [agent] status=in_progress, assignee=agent
+  - 2026-12-14T10:55+01:00 [agent] status=done
 log:
 - 2026-12-14T10:29+01:00 [agent] created (id claimed on origin)
 - 2026-12-14T10:29+01:00 [agent] status=plan
+- 2026-12-14T10:59+01:00 [agent] status=done

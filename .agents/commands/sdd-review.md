@@ -9,11 +9,12 @@ Review: $ARGUMENTS (ticket ID, sub-task ID or git range; resolve the ticket befo
 
 1. Determine the scope before reviewing: list the ticket's done sub-tasks and
    inspect commit messages reachable from HEAD (`git log --format=full`).
-   Associate commits only by an exact `Task: <sub-task ID>` message line.
+   Associate commits only by an exact `<sub-task ID>: ` prefix in the subject;
+   the colon and space prevent matching other task numbers.
    Verify each done sub-task has its commit and inspect those commits separately,
    including their final combined effect; exclude unrelated commits. If any
    association, base or scope is ambiguous (including legacy commits without
-   task lines), stop and ask the human for the exact commits or range. An
+   prefixes), stop and ask the human for the exact commits or range. An
    explicitly supplied range must still be checked for unrelated work.
    Review file by file, never the whole diff at once if over 400 lines.
 2. Load expectations: `spec.md` (or `bug.md`) + `plan.md` + `./ag ticket show <ID>`; for one sub-task, `./ag task show <ID> --context`.
